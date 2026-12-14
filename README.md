@@ -30,6 +30,7 @@ npm start
 - Standalone URL: http://localhost:4222 (Aspire assigns `PORT` when hosted)
 - Dev mock login: `admin@example.com` / `admin`
 - Not wired to iM.SSO.Api yet
+- AppHost prepends nvm’s Node `bin` to `PATH` when `npm` isn’t already visible (common when launching from an IDE)
 
 ## Solution layout
 

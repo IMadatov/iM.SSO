@@ -1,3 +1,7 @@
+using iM.SSO.AppHost;
+
+NodePath.EnsureOnPath();
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 var postgres = builder.AddPostgres("postgres")
