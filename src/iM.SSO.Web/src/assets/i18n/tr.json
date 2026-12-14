@@ -1,0 +1,289 @@
+{
+    "layout": {
+        "logoAlt": "Logo",
+        "mainNavigation": "Ana menü",
+        "toggleNavigation": "Menüyü aç/kapat",
+        "toggleAppearance": "Menü görünümünü değiştir",
+        "fullscreen": "Tam ekranı aç/kapat",
+        "footer": {
+            "copyright": "Admin © {{year}}"
+        }
+    },
+    "settings": {
+        "open": "Ayarlar",
+        "title": "Ayarlar",
+        "close": "Ayarları kapat",
+        "theme": "Tema",
+        "scheme": "Renk şeması",
+        "layout": "Yerleşim",
+        "themes": {
+            "default": "Varsayılan",
+            "brand": "Marka",
+            "teal": "Camgöbeği",
+            "rose": "Gül",
+            "purple": "Mor",
+            "amber": "Kehribar"
+        },
+        "schemes": {
+            "auto": "Otomatik",
+            "dark": "Koyu",
+            "light": "Açık",
+            "autoTooltip": "Şemayı, 'prefers-color-scheme' medya sorgusunu kullanarak işletim sisteminin renk şeması tercihine göre otomatik olarak ayarlar."
+        },
+        "layouts": {
+            "empty": "Boş",
+            "classic": "Klasik",
+            "classy": "Şık",
+            "compact": "Kompakt",
+            "dense": "Yoğun",
+            "futuristic": "Fütüristik",
+            "thin": "İnce",
+            "centered": "Ortalanmış",
+            "enterprise": "Kurumsal",
+            "material": "Material",
+            "modern": "Modern"
+        }
+    },
+    "languages": {
+        "menu": "Dil",
+        "en": "İngilizce",
+        "tr": "Türkçe"
+    },
+    "search": {
+        "open": "Ara",
+        "placeholder": "Ara...",
+        "close": "Aramayı kapat",
+        "noResults": "Sonuç bulunamadı!",
+        "groups": {
+            "pages": "Sayfalar",
+            "contacts": "Kişiler",
+            "tasks": "Görevler"
+        }
+    },
+    "notifications": {
+        "open": "Bildirimler",
+        "title": "Bildirimler",
+        "markAllAsRead": "Tümünü okundu olarak işaretle",
+        "markAsRead": "Okundu olarak işaretle",
+        "markAsUnread": "Okunmadı olarak işaretle",
+        "remove": "Kaldır",
+        "close": "Kapat",
+        "empty": {
+            "title": "Bildirim yok",
+            "text": "Bildirimleriniz olduğunda burada görünecek."
+        }
+    },
+    "user": {
+        "menu": "Kullanıcı menüsü",
+        "signedInAs": "Oturum açan",
+        "profile": "Profil",
+        "settings": "Ayarlar",
+        "status": "Durum",
+        "statuses": {
+            "online": "Çevrimiçi",
+            "away": "Uzakta",
+            "busy": "Meşgul",
+            "invisible": "Görünmez"
+        },
+        "signOut": "Çıkış yap"
+    },
+    "auth": {
+        "logoAlt": "Logo",
+        "emailLabel": "E-posta adresi",
+        "passwordLabel": "Şifre",
+        "passwordConfirmLabel": "Şifre (Tekrar)",
+        "showPassword": "Şifreyi göster",
+        "hidePassword": "Şifreyi gizle",
+        "validation": {
+            "emailRequired": "E-posta adresi zorunludur",
+            "emailInvalid": "Lütfen geçerli bir e-posta adresi girin",
+            "passwordRequired": "Şifre zorunludur",
+            "passwordMinLength": "Şifre en az {{min}} karakter olmalıdır",
+            "passwordConfirmRequired": "Şifre tekrarı zorunludur",
+            "passwordsMustMatch": "Şifreler eşleşmelidir"
+        },
+        "errors": {
+            "generic": "Bir şeyler ters gitti, lütfen tekrar deneyin.",
+            "checkForm": "Lütfen formu kontrol edin"
+        },
+        "signIn": {
+            "title": "Giriş yap",
+            "rememberMe": "Beni hatırla",
+            "forgotPassword": "Şifrenizi mi unuttunuz?",
+            "submit": "Giriş yap",
+            "wrongCredentials": "E-posta veya şifre hatalı",
+            "tooManyAttempts": "Çok fazla deneme yapıldı. Lütfen birkaç dakika bekleyip tekrar deneyin."
+        },
+        "forgotPassword": {
+            "title": "Şifrenizi mi unuttunuz?",
+            "subtitle": "Şifrenizi sıfırlamak için formu doldurun",
+            "submit": "Sıfırlama bağlantısı gönder",
+            "sent": "Şifre sıfırlama isteği gönderildi! Sistemimizde kayıtlıysanız bir e-posta alacaksınız."
+        },
+        "resetPassword": {
+            "title": "Şifrenizi sıfırlayın",
+            "subtitle": "Hesabınız için yeni bir şifre oluşturun",
+            "submit": "Şifremi sıfırla",
+            "success": "Şifreniz sıfırlandı.",
+            "invalidToken": "Bu sıfırlama bağlantısı geçersiz veya süresi dolmuş."
+        },
+        "returnTo": "Geri dön:",
+        "signInLink": "giriş yap",
+        "signOut": {
+            "title": "Oturumunuz kapatıldı!",
+            "redirectingIn": "{{seconds}} saniye içinde yönlendiriliyorsunuz",
+            "redirectingInOne": "1 saniye içinde yönlendiriliyorsunuz",
+            "redirecting": "Şimdi yönlendiriliyorsunuz!",
+            "goToSignIn": "Giriş sayfasına git"
+        },
+        "panel": {
+            "title1": "Hoş geldiniz",
+            "title2": "Admin",
+            "text": "Uygulamanızı yönetmek için giriş yapın."
+        }
+    },
+    "errors": {
+        "network": "Sunucuya ulaşılamıyor",
+        "forbidden": "Bu işlem için yetkiniz yok",
+        "server": "Bir şeyler ters gitti, lütfen tekrar deneyin."
+    },
+    "active": {
+        "data": "Aktif"
+    },
+    "archive": {
+        "data": "Arşiv"
+    },
+    "form": {
+        "validation": {
+            "required": "Bu alan zorunludur"
+        }
+    },
+    "admin": {
+        "common": {
+            "create": "Oluştur",
+            "update": "Güncelle",
+            "delete": "Sil",
+            "cancel": "İptal",
+            "close": "Kapat",
+            "confirm": "Onayla",
+            "saved": "Kaydedildi",
+            "deleted": "Silindi",
+            "refresh": "Yenile",
+            "noPermission": "Bu sayfayı görüntüleme yetkiniz yok.",
+            "yes": "Evet",
+            "no": "Hayır",
+            "none": "Yok",
+            "id": "ID",
+            "status": "Durum",
+            "createdAt": "Oluşturulma",
+            "updatedAt": "Güncellenme",
+            "details": "Detaylar",
+            "search": "Ara",
+            "notAvailable": "yok",
+            "back": "Geri",
+            "loading": "Yükleniyor...",
+            "filters": "Filtreler"
+        },
+        "grid": {
+            "noData": "Veri yok",
+            "total": "Toplam: {{count}}",
+            "filter": {
+                "yes": "Evet",
+                "no": "Hayır"
+            },
+            "actions": {
+                "exportExcel": "Excel olarak dışa aktar",
+                "exportCsv": "CSV olarak dışa aktar",
+                "clearFilter": "Filtreyi temizle",
+                "resetFilters": "Filtreleri sıfırla"
+            }
+        },
+        "sessions": {
+            "title": "Cihaz oturumları",
+            "device": "Cihaz",
+            "ip": "IP adresi",
+            "lastUsedAt": "Son kullanım",
+            "expiresAt": "Bitiş",
+            "current": "Geçerli",
+            "empty": "Etkin oturum yok",
+            "revoke": "Oturumu sonlandır",
+            "revoked": "Oturum sonlandırıldı",
+            "revokeAll": "Tümünü sonlandır",
+            "revokedCount": "{{count}} oturum sonlandırıldı",
+            "revokeAllConfirm": {
+                "title": "Tüm oturumları sonlandır",
+                "message": "Tüm cihazların oturumu kapatılacak. Devam edilsin mi?"
+            }
+        },
+        "system": {
+            "admins": {
+                "title": "Yöneticiler",
+                "addNew": "Yönetici ekle",
+                "create": "Yönetici oluştur",
+                "edit": "Yöneticiyi düzenle",
+                "search": "Ara",
+                "searchPlaceholder": "E-posta, ad veya rol",
+                "blocked": "Engelli",
+                "active": "Aktif",
+                "security": "Güvenlik",
+                "block": "Engelle",
+                "unblock": "Engeli kaldır",
+                "blockedHint": "Bu yönetici engellidir ve giriş yapamaz.",
+                "activeHint": "Engellemek yöneticinin tüm oturumlarını sonlandırır.",
+                "blockConfirm": {
+                    "title": "Yöneticiyi engelle",
+                    "message": "Yöneticinin tüm cihazlardaki oturumu kapatılır ve engel kalkana kadar giriş yapamaz."
+                },
+                "unblockConfirm": {
+                    "title": "Engeli kaldır",
+                    "message": "Yönetici yeniden giriş yapabilecek."
+                },
+                "blockedDone": "Yönetici engellendi",
+                "unblockedDone": "Yönetici engeli kaldırıldı",
+                "newPassword": "Yeni şifre",
+                "setPassword": "Şifreyi ayarla",
+                "passwordHint": "8 ile 200 karakter. Yöneticinin tüm oturumları sonlanır.",
+                "passwordChanged": "Şifre değiştirildi",
+                "deleteTitle": "Yöneticiyi sil",
+                "deleteMessage": "\"{{name}}\" silinsin mi? Bu işlem geri alınamaz.",
+                "fields": {
+                    "email": "E-posta",
+                    "name": "Ad",
+                    "password": "Şifre",
+                    "role": "Rol",
+                    "isBlocked": "Durum",
+                    "lastLoginAt": "Son giriş",
+                    "createdAt": "Oluşturulma"
+                }
+            },
+            "roles": {
+                "title": "Roller",
+                "addNew": "Rol ekle",
+                "create": "Rol oluştur",
+                "edit": "Rolü düzenle",
+                "search": "Ara",
+                "searchPlaceholder": "Rol adı",
+                "allPermissions": "Tüm yetkiler",
+                "permissionCount": "{{count}} yetki",
+                "deleteTitle": "Rolü sil",
+                "deleteMessage": "\"{{name}}\" silinsin mi? Bu role sahip yöneticiler yetkilerini kaybeder.",
+                "fields": {
+                    "name": "Ad",
+                    "permissions": "Yetkiler",
+                    "createdAt": "Oluşturulma",
+                    "updatedAt": "Güncellenme"
+                }
+            }
+        }
+    },
+    "upload": {
+        "choose": "Dosya seç",
+        "cancel": "Yüklemeyi iptal et",
+        "remove": "Kaldır",
+        "error": {
+            "size": "Dosya çok büyük",
+            "type": "Bu dosya türüne izin verilmiyor",
+            "failed": "Yükleme başarısız"
+        }
+    }
+}

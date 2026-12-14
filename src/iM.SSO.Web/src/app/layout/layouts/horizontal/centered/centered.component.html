@@ -1,0 +1,91 @@
+<ui-loading-bar />
+
+<!-- Small screens: the horizontal navigation becomes an over-mode drawer -->
+@if (isScreenSmall()) {
+  <ui-vertical-navigation
+    class="dark bg-gray-900 print:hidden"
+    name="mainNavigation"
+    mode="over"
+    [opened]="false"
+    [navigation]="navigation().default"
+    [ariaLabel]="'layout.mainNavigation' | transloco"
+  >
+    <div uiVerticalNavigationContentHeader class="flex items-center h-20 pt-6 px-8">
+      <img
+        class="w-30"
+        src="assets/images/logo/logo-text-on-dark.svg"
+        [alt]="'layout.logoAlt' | transloco"
+      />
+    </div>
+  </ui-vertical-navigation>
+}
+
+<div class="flex flex-auto justify-center w-full sm:p-4 md:p-8 bg-gray-200 dark:bg-card print:p-0">
+  <div
+    class="flex flex-col flex-auto w-full max-w-360 overflow-hidden sm:rounded-xl sm:shadow-2xl dark:shadow-none print:rounded-none print:shadow-none"
+  >
+    <header
+      class="relative flex flex-0 items-center w-full h-16 sm:h-20 px-4 sm:px-6 border-b bg-card dark:bg-default print:hidden"
+    >
+      @if (!isScreenSmall()) {
+        <div class="flex items-center mx-2 lg:mr-8">
+          <div class="hidden lg:flex">
+            <img
+              class="w-24 dark:hidden"
+              src="assets/images/logo/logo-text.svg"
+              [alt]="'layout.logoAlt' | transloco"
+            />
+            <img
+              class="hidden w-24 dark:flex"
+              src="assets/images/logo/logo-text-on-dark.svg"
+              [alt]="'layout.logoAlt' | transloco"
+            />
+          </div>
+          <img
+            class="flex w-8 lg:hidden"
+            src="assets/images/logo/logo.svg"
+            [alt]="'layout.logoAlt' | transloco"
+          />
+        </div>
+        <ui-horizontal-navigation
+          class="mr-2"
+          name="mainNavigation"
+          [navigation]="navigation().horizontal"
+          [ariaLabel]="'layout.mainNavigation' | transloco"
+        />
+      } @else {
+        <button
+          type="button"
+          pButton
+          class="p-button-icon-only w-10 h-10"
+          [text]="true"
+          [rounded]="true"
+          [attr.aria-label]="'layout.toggleNavigation' | transloco"
+          (click)="toggleNavigation('mainNavigation')"
+        >
+          <ui-icon svgIcon="heroicons_outline:bars-3" />
+        </button>
+      }
+
+      <div class="flex items-center pl-2 ml-auto space-x-1 sm:space-x-2">
+        <app-languages />
+        <ui-fullscreen class="hidden md:block" [tooltip]="'layout.fullscreen' | transloco" />
+        <app-search appearance="bar" />
+        <app-notifications />
+        <app-user />
+      </div>
+    </header>
+
+    <main class="flex flex-col flex-auto w-full bg-default">
+      <router-outlet />
+    </main>
+
+    <footer
+      class="relative flex flex-0 items-center w-full h-16 sm:h-20 px-6 sm:px-8 border-t bg-card dark:bg-default print:hidden"
+    >
+      <span class="font-medium text-secondary">{{
+        'layout.footer.copyright' | transloco: { year: currentYear }
+      }}</span>
+    </footer>
+  </div>
+</div>
