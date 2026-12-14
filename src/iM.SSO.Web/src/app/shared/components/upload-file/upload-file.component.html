@@ -1,0 +1,77 @@
+<div class="flex flex-col gap-2 w-full">
+  @for (item of items(); track item.key) {
+    <div class="flex items-center gap-3 border rounded-lg p-2">
+      @if (previewUrl(item); as src) {
+        <img [src]="src" [alt]="item.name" class="w-16 h-16 object-cover rounded shrink-0" />
+      } @else {
+        <div class="flex items-center justify-center w-16 h-16 rounded bg-gray-100 shrink-0">
+          <i class="pi pi-file text-2xl text-gray-500"></i>
+        </div>
+      }
+
+      <div class="flex flex-col min-w-0 grow gap-1">
+        @if (fileUrl(item); as href) {
+          <a [href]="href" target="_blank" rel="noopener" class="truncate text-blue-600 underline">{{ item.name }}</a>
+        } @else {
+          <span class="truncate">{{ item.name }}</span>
+        }
+        @switch (item.status) {
+          @case ('uploading') {
+            <p-progressbar [value]="item.progress" [showValue]="false" styleClass="h-2" />
+            <span class="text-sm text-gray-500">{{ item.progress }}% {{ sizeLabel(item.size) }}</span>
+          }
+          @case ('error') {
+            <span class="text-sm text-red-600" role="alert">{{ item.error }}</span>
+          }
+          @default {
+            <span class="text-sm text-gray-500">{{ sizeLabel(item.size) }}</span>
+          }
+        }
+      </div>
+
+      @if (item.status === 'uploading') {
+        <p-button
+          icon="pi pi-times"
+          severity="secondary"
+          [text]="true"
+          [rounded]="true"
+          type="button"
+          [ariaLabel]="t('upload.cancel', 'Cancel upload')"
+          (onClick)="remove(item)"
+        />
+      } @else if (!disabled()) {
+        <p-button
+          icon="pi pi-trash"
+          severity="danger"
+          [text]="true"
+          [rounded]="true"
+          type="button"
+          [ariaLabel]="t('upload.remove', 'Remove file')"
+          (onClick)="remove(item)"
+        />
+      }
+    </div>
+  }
+
+  <input
+    #fileInput
+    type="file"
+    class="hidden"
+    [multiple]="multiple()"
+    [attr.accept]="accept() || null"
+    (change)="onFilesPicked($event)"
+  />
+
+  @if (canAdd()) {
+    <div>
+      <p-button
+        type="button"
+        icon="pi pi-upload"
+        severity="secondary"
+        [outlined]="true"
+        [label]="t('upload.choose', multiple() ? 'Choose files' : 'Choose file')"
+        (onClick)="choose()"
+      />
+    </div>
+  }
+</div>

@@ -1,0 +1,316 @@
+<!-- Cog trigger -->
+<button
+  type="button"
+  class="settings-cog fixed right-0 z-90 flex items-center justify-center w-10 h-10 rounded-l-lg shadow-lg cursor-pointer bg-red-600/90 print:hidden"
+  [attr.aria-label]="'settings.open' | transloco"
+  [attr.aria-expanded]="opened()"
+  (click)="open()"
+>
+  <ui-icon class="size-5 text-white animate-spin-slow" svgIcon="heroicons_solid:cog-8-tooth" />
+</button>
+
+<!-- Drawer -->
+<p-drawer
+  [(visible)]="opened"
+  position="right"
+  [modal]="true"
+  [dismissible]="true"
+  [closeOnEscape]="true"
+  [blockScroll]="true"
+  [ariaCloseLabel]="'settings.close' | transloco"
+  styleClass="settings-drawer w-screen sm:w-100 border-0 shadow-xl"
+>
+  <ng-template #headless>
+    <div class="flex flex-col w-full h-full overflow-hidden">
+      <div class="flex flex-0 items-center h-20 px-6 bg-primary text-white">
+        <ui-icon class="size-7 text-white" svgIcon="heroicons_solid:cog-8-tooth" />
+        <h2 class="ml-3 text-2xl font-semibold tracking-tight">
+          {{ 'settings.title' | transloco }}
+        </h2>
+        <button
+          type="button"
+          pButton
+          class="p-button-icon-only w-10 h-10 ml-auto text-white hover:bg-white/10"
+          [text]="true"
+          [rounded]="true"
+          [attr.aria-label]="'settings.close' | transloco"
+          (click)="close()"
+        >
+          <ui-icon class="text-white" svgIcon="heroicons_outline:x-mark" />
+        </button>
+      </div>
+
+      <div class="flex flex-col flex-auto p-6 overflow-auto bg-card">
+        <!-- Theme -->
+        <h3 class="settings-title">{{ 'settings.theme' | transloco }}</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-6">
+          @for (option of themes(); track option.id) {
+            <button
+              type="button"
+              class="settings-pill px-4 py-3"
+              [class]="option.id"
+              [class.settings-pill--selected]="theme() === option.id"
+              [attr.aria-pressed]="theme() === option.id"
+              (click)="setTheme(option.id)"
+            >
+              <span class="w-3 h-3 rounded-full bg-primary"></span>
+              <span class="ml-2.5 font-medium leading-5 truncate">{{
+                'settings.themes.' + option.key | transloco
+              }}</span>
+            </button>
+          }
+        </div>
+
+        <hr class="my-8" />
+
+        <!-- Scheme -->
+        <h3 class="settings-title">{{ 'settings.scheme' | transloco }}</h3>
+        <div class="grid grid-cols-3 gap-3 mt-6 justify-items-start">
+          @for (option of schemes; track option.value) {
+            <button
+              type="button"
+              class="settings-pill py-3 pl-5 pr-6"
+              [class.settings-pill--selected]="scheme() === option.value"
+              [attr.aria-pressed]="scheme() === option.value"
+              [pTooltip]="
+                option.value === 'auto' ? ('settings.schemes.autoTooltip' | transloco) : ''
+              "
+              tooltipPosition="top"
+              (click)="setScheme(option.value)"
+            >
+              <ui-icon class="size-5" [svgIcon]="option.icon" />
+              <span class="ml-2 font-medium leading-5">{{
+                'settings.schemes.' + option.value | transloco
+              }}</span>
+            </button>
+          }
+        </div>
+
+        <hr class="my-8" />
+
+        <!-- Layout -->
+        <h3 class="settings-title">{{ 'settings.layout' | transloco }}</h3>
+        <div class="grid grid-cols-3 gap-3 mt-6">
+          @for (name of layoutGrid; track $index) {
+            @if (name) {
+              <button
+                type="button"
+                class="settings-layout flex flex-col cursor-pointer"
+                [class.settings-layout--selected]="layout() === name"
+                [attr.aria-pressed]="layout() === name"
+                (click)="setLayout(name)"
+              >
+                <span class="settings-thumb">
+                  @switch (name) {
+                    @case ('empty') {
+                      <span class="flex flex-auto t-content"></span>
+                    }
+                    @case ('classic') {
+                      <span class="flex flex-col w-7 py-3 px-1.5 space-y-1 border-r t-bar">
+                        <span class="h-1 rounded-sm t-ink"></span>
+                        <span class="h-1 rounded-sm t-ink"></span>
+                        <span class="h-1 rounded-sm t-ink"></span>
+                        <span class="h-1 rounded-sm t-ink"></span>
+                        <span class="h-1 rounded-sm t-ink"></span>
+                      </span>
+                      <span class="flex flex-col flex-auto">
+                        <span
+                          class="flex items-center justify-end h-3 px-2 space-x-1 border-b t-bar"
+                        >
+                          <span class="t-dot"></span>
+                          <span class="t-dot"></span>
+                          <span class="t-dot"></span>
+                        </span>
+                        <span class="flex flex-auto t-content"></span>
+                      </span>
+                    }
+                    @case ('classy') {
+                      <span class="flex flex-col items-center w-8 border-r t-bar">
+                        <span class="flex items-center self-stretch h-3 px-1.5 space-x-1">
+                          <span class="t-dot"></span>
+                          <span class="flex-auto"></span>
+                          <span class="t-dot"></span>
+                          <span class="t-dot"></span>
+                        </span>
+                        <span class="w-4 h-4 mt-1 rounded-full t-ink"></span>
+                        <span class="flex flex-col self-stretch px-1.5 mt-3 space-y-1">
+                          <span class="h-1 rounded-sm t-ink"></span>
+                          <span class="h-1 rounded-sm t-ink"></span>
+                          <span class="h-1 rounded-sm t-ink"></span>
+                          <span class="h-1 rounded-sm t-ink"></span>
+                        </span>
+                      </span>
+                      <span class="flex flex-col flex-auto">
+                        <span class="flex items-center justify-end h-3 px-2 border-b t-bar">
+                          <span class="t-dot"></span>
+                        </span>
+                        <span class="flex flex-auto t-content"></span>
+                      </span>
+                    }
+                    @case ('compact') {
+                      <span class="flex flex-col items-center w-5 py-2 space-y-1 border-r t-bar">
+                        <span class="w-3 h-3 mb-1 rounded-sm t-ink"></span>
+                        <span class="w-3 h-2.5 rounded-sm t-ink"></span>
+                        <span class="w-3 h-2.5 rounded-sm t-ink"></span>
+                        <span class="w-3 h-2.5 rounded-sm t-ink"></span>
+                      </span>
+                      <span class="flex flex-col flex-auto">
+                        <span
+                          class="flex items-center justify-end h-3 px-2 space-x-1 border-b t-bar"
+                        >
+                          <span class="t-dot"></span>
+                          <span class="t-dot"></span>
+                          <span class="t-dot"></span>
+                        </span>
+                        <span class="flex flex-auto t-content"></span>
+                      </span>
+                    }
+                    @case ('dense') {
+                      <span class="flex flex-col items-center w-4 py-2 space-y-1 border-r t-bar">
+                        <span class="w-2 h-2 mb-1 rounded-sm t-ink"></span>
+                        <span class="w-2 h-2 rounded-sm t-ink"></span>
+                        <span class="w-2 h-2 rounded-sm t-ink"></span>
+                        <span class="w-2 h-2 rounded-sm t-ink"></span>
+                      </span>
+                      <span class="flex flex-col flex-auto">
+                        <span
+                          class="flex items-center justify-end h-3 px-2 space-x-1 border-b t-bar"
+                        >
+                          <span class="t-dot"></span>
+                          <span class="t-dot"></span>
+                          <span class="t-dot"></span>
+                        </span>
+                        <span class="flex flex-auto t-content"></span>
+                      </span>
+                    }
+                    @case ('futuristic') {
+                      <span class="flex flex-col w-8 py-3 px-1.5 border-r t-bar">
+                        <span class="flex flex-col space-y-1">
+                          <span class="h-1 rounded-sm t-ink"></span>
+                          <span class="h-1 rounded-sm t-ink"></span>
+                          <span class="h-1 rounded-sm t-ink"></span>
+                        </span>
+                        <span class="h-1 mt-auto rounded-sm t-ink"></span>
+                      </span>
+                      <span class="flex flex-col flex-auto">
+                        <span
+                          class="flex items-center justify-end h-3 px-2 space-x-1 border-b t-bar"
+                        >
+                          <span class="t-dot"></span>
+                          <span class="t-dot"></span>
+                          <span class="t-dot"></span>
+                        </span>
+                        <span class="flex flex-auto t-content"></span>
+                      </span>
+                    }
+                    @case ('thin') {
+                      <span class="flex flex-col items-center w-3 py-1.5 space-y-1 border-r t-bar">
+                        <span class="w-1.5 h-1.5 mb-1 rounded-full t-ink"></span>
+                        <span class="w-1.5 h-1.5 rounded-full t-ink"></span>
+                        <span class="w-1.5 h-1.5 rounded-full t-ink"></span>
+                        <span class="w-1.5 h-1.5 rounded-full t-ink"></span>
+                        <span class="w-1.5 h-1.5 rounded-full t-ink"></span>
+                        <span class="w-1.5 h-1.5 rounded-full t-ink"></span>
+                      </span>
+                      <span class="flex flex-col flex-auto">
+                        <span
+                          class="flex items-center justify-end h-3 px-2 space-x-1 border-b t-bar"
+                        >
+                          <span class="t-dot"></span>
+                          <span class="t-dot"></span>
+                          <span class="t-dot"></span>
+                        </span>
+                        <span class="flex flex-auto t-content"></span>
+                      </span>
+                    }
+                    @case ('centered') {
+                      <span class="flex flex-auto p-2 t-frame">
+                        <span class="flex flex-col flex-auto overflow-hidden border rounded">
+                          <span class="flex items-center h-3 px-2 space-x-1 border-b t-bar">
+                            <span class="t-dot"></span>
+                            <span class="t-dash"></span>
+                            <span class="t-dash"></span>
+                            <span class="t-dash"></span>
+                            <span class="flex-auto"></span>
+                            <span class="t-dot"></span>
+                            <span class="t-dot"></span>
+                          </span>
+                          <span class="flex flex-auto t-content"></span>
+                        </span>
+                      </span>
+                    }
+                    @case ('enterprise') {
+                      <span class="flex flex-col flex-auto t-frame">
+                        <span class="flex items-center h-3 px-2 space-x-1 border-b t-bar">
+                          <span class="w-1.5 h-1.5 rounded-full t-ink"></span>
+                          <span class="flex-auto"></span>
+                          <span class="t-dot"></span>
+                          <span class="t-dot"></span>
+                          <span class="t-dot"></span>
+                        </span>
+                        <span class="flex items-center h-3 px-2 space-x-1 border-b t-bar">
+                          <span class="t-dash"></span>
+                          <span class="t-dash"></span>
+                          <span class="t-dash"></span>
+                          <span class="t-dash"></span>
+                        </span>
+                        <span class="flex flex-auto px-2 py-1.5">
+                          <span class="flex flex-auto border rounded t-content"></span>
+                        </span>
+                      </span>
+                    }
+                    @case ('material') {
+                      <span class="flex flex-col flex-auto px-2 pt-1 t-frame">
+                        <span
+                          class="flex flex-col flex-auto overflow-hidden border border-b-0 rounded-t"
+                        >
+                          <span
+                            class="flex flex-col justify-center h-6 px-2 space-y-1 border-b t-bar"
+                          >
+                            <span class="flex items-center space-x-1">
+                              <span class="w-1.5 h-1.5 rounded-full t-ink"></span>
+                              <span class="flex-auto"></span>
+                              <span class="t-dot"></span>
+                              <span class="t-dot"></span>
+                              <span class="t-dot"></span>
+                            </span>
+                            <span class="flex items-center space-x-1">
+                              <span class="t-dash"></span>
+                              <span class="t-dash"></span>
+                              <span class="t-dash"></span>
+                              <span class="t-dash"></span>
+                            </span>
+                          </span>
+                          <span class="flex flex-auto t-content"></span>
+                        </span>
+                      </span>
+                    }
+                    @case ('modern') {
+                      <span class="flex flex-col flex-auto">
+                        <span class="flex items-center h-3 px-2 space-x-1 border-b t-bar">
+                          <span class="w-1.5 h-1.5 rounded-full t-ink"></span>
+                          <span class="t-dash"></span>
+                          <span class="t-dash"></span>
+                          <span class="t-dash"></span>
+                          <span class="flex-auto"></span>
+                          <span class="t-dot"></span>
+                          <span class="t-dot"></span>
+                        </span>
+                        <span class="flex flex-auto t-content"></span>
+                      </span>
+                    }
+                  }
+                </span>
+                <span class="settings-layout__label">{{
+                  'settings.layouts.' + name | transloco
+                }}</span>
+              </button>
+            } @else {
+              <span class="col-span-2" aria-hidden="true"></span>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-drawer>

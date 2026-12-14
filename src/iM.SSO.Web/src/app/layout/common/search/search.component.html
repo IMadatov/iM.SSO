@@ -1,0 +1,146 @@
+@if (appearance() === 'bar') {
+  <button
+    #trigger
+    type="button"
+    pButton
+    class="p-button-icon-only h-10 w-10 rounded-full p-0"
+    [text]="true"
+    [rounded]="true"
+    [attr.aria-label]="'search.open' | transloco"
+    [attr.aria-expanded]="opened()"
+    (click)="open()"
+  >
+    <ui-icon svgIcon="heroicons_outline:magnifying-glass" />
+  </button>
+
+  @if (opened()) {
+    <div
+      class="ui-slide-in-top absolute inset-0 z-99 flex shrink-0 items-center bg-card focus-within:ring-1 focus-within:ring-inset focus-within:ring-primary"
+    >
+      <ui-icon class="pointer-events-none absolute ml-6 text-secondary size-5 sm:ml-8" svgIcon="heroicons_outline:magnifying-glass" />
+      <ng-container
+        *ngTemplateOutlet="field; context: { $implicit: 'h-full w-full border-0 bg-transparent px-16 outline-none focus-visible:outline-none sm:px-18' }"
+      />
+      <button
+        type="button"
+        pButton
+        class="p-button-icon-only absolute right-5 top-1/2 h-10 w-10 -translate-y-1/2 rounded-full p-0 sm:right-7"
+        [text]="true"
+        [rounded]="true"
+        [attr.aria-label]="'search.close' | transloco"
+        (click)="close(); trigger.focus()"
+      >
+        <ui-icon svgIcon="heroicons_outline:x-mark" />
+      </button>
+      <ng-container *ngTemplateOutlet="panel" />
+    </div>
+  }
+} @else {
+  <div #wrapper class="relative w-full sm:min-w-80" (focusout)="onFocusOut($event, wrapper)">
+    <ui-icon
+      class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-secondary size-5"
+      svgIcon="heroicons_outline:magnifying-glass"
+    />
+    <ng-container
+      *ngTemplateOutlet="field; context: { $implicit: 'w-full rounded-lg border bg-card py-3 pl-12 pr-4' }"
+    />
+    <ng-container *ngTemplateOutlet="panel" />
+  </div>
+}
+
+<ng-template #field let-classes>
+  <input
+    #input
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    aria-autocomplete="list"
+    [class]="classes"
+    [value]="value()"
+    [placeholder]="'search.placeholder' | transloco"
+    [attr.aria-label]="'search.open' | transloco"
+    [attr.aria-expanded]="results() !== null"
+    [attr.aria-controls]="id + '-panel'"
+    [attr.aria-activedescendant]="activeOptionId()"
+    (input)="onInput(input.value)"
+    (keydown)="onKeydown($event)"
+  />
+</ng-template>
+
+<ng-template #panel>
+  @if (groups(); as groups) {
+    <div
+      class="absolute left-0 right-0 top-full z-99 mt-2 max-h-128 overflow-y-auto bg-card shadow-md sm:px-2"
+      [class.border-t]="appearance() === 'bar'"
+      [class.rounded-b-md]="appearance() === 'bar'"
+      [class.rounded-md]="appearance() === 'basic'"
+      [id]="id + '-panel'"
+      role="listbox"
+      [attr.aria-label]="'search.open' | transloco"
+      (mousedown)="$event.preventDefault()"
+    >
+      @for (group of groups; track group.set.id) {
+        <div class="mt-2 px-4 text-sm font-semibold uppercase tracking-wider text-secondary" role="presentation">
+          @if (isKnownGroup(group.set.id)) {
+            {{ 'search.groups.' + group.set.id | transloco }}
+          } @else {
+            {{ group.set.label }}
+          }
+        </div>
+        @for (row of group.rows; track row.result.id) {
+          <a
+            class="flex cursor-pointer items-center rounded-md px-6 py-3 text-md hover:bg-gray-100 aria-selected:bg-gray-100 dark:hover:bg-hover dark:aria-selected:bg-hover"
+            role="option"
+            tabindex="-1"
+            [id]="optionId(row.index)"
+            [attr.aria-selected]="row.index === activeIndex()"
+            [routerLink]="row.result.link"
+            (click)="onSelect(row.result)"
+          >
+            @switch (group.set.id) {
+              @case ('contacts') {
+                @if (row.result.avatar) {
+                  <img class="h-8 w-8 shrink-0 rounded-full object-cover" alt="" [src]="row.result.avatar" />
+                } @else {
+                  <span
+                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 uppercase text-primary-800"
+                    aria-hidden="true"
+                  >
+                    {{ row.result.name?.charAt(0) }}
+                  </span>
+                }
+                <span class="ml-3 truncate">{{ row.result.name }}</span>
+              }
+              @case ('pages') {
+                <span class="flex min-w-0 flex-col">
+                  <span class="truncate">{{ row.result.title }}</span>
+                  <span class="truncate text-sm text-secondary">{{ row.result.link }}</span>
+                </span>
+              }
+              @case ('tasks') {
+                <ui-icon
+                  class="size-5"
+                  [class.text-primary]="row.result.completed"
+                  [class.text-hint]="!row.result.completed"
+                  svgIcon="heroicons_outline:check-circle"
+                />
+                <span
+                  class="ml-3 truncate"
+                  [class.line-through]="row.result.completed"
+                  [class.text-secondary]="row.result.completed"
+                >
+                  {{ row.result.title }}
+                </span>
+              }
+              @default {
+                <span class="truncate">{{ row.result.title ?? row.result.name }}</span>
+              }
+            }
+          </a>
+        }
+      } @empty {
+        <div class="px-6 py-3 text-md text-secondary" role="presentation">{{ 'search.noResults' | transloco }}</div>
+      }
+    </div>
+  }
+</ng-template>

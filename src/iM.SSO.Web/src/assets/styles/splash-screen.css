@@ -1,0 +1,72 @@
+/*
+ * Splash screen: a full-viewport overlay shown until the app's first navigation, when
+ * UiSplashScreenService adds `ui-splash-screen-hidden` to <body>. Plain CSS, loaded before the app.
+ */
+body:not(.ui-splash-screen-hidden) {
+  overflow: hidden;
+}
+
+ui-splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background-color: #111827;
+  color: #f9fafb;
+  opacity: 1;
+  visibility: visible;
+  transition-property: opacity, visibility;
+  transition-duration: 400ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body.ui-splash-screen-hidden ui-splash-screen {
+  opacity: 0;
+  visibility: hidden;
+}
+
+ui-splash-screen img {
+  width: 120px;
+  max-width: 120px;
+}
+
+ui-splash-screen .ui-splash-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 56px;
+  margin-top: 40px;
+}
+
+ui-splash-screen .ui-splash-spinner > span {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #1e96f7;
+  animation: ui-bounce-delay 1s ease-in-out infinite both;
+}
+
+ui-splash-screen .ui-splash-spinner > span:nth-child(1) {
+  animation-delay: -0.32s;
+}
+
+ui-splash-screen .ui-splash-spinner > span:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+@keyframes ui-bounce-delay {
+  0%,
+  80%,
+  100% {
+    transform: scale(0);
+  }
+
+  40% {
+    transform: scale(1);
+  }
+}

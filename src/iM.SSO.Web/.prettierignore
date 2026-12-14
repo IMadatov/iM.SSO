@@ -1,0 +1,17 @@
+node_modules
+dist
+out-tsc
+coverage
+src/environments/*.ts
+*.js
+*.d.ts
+.vscode
+.husky
+angular.json
+package-lock.json
+yarn.lock
+*.log
+.git
+.gitignore
+.DS_Store
+Thumbs.db

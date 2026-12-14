@@ -1,0 +1,124 @@
+@if (service.available()) {
+  <button
+    type="button"
+    pButton
+    class="p-button-icon-only relative h-10 w-10 rounded-full p-0"
+    [text]="true"
+    [rounded]="true"
+    aria-haspopup="dialog"
+    [attr.aria-label]="'notifications.open' | transloco"
+    (click)="toggle($event)"
+  >
+    <ui-icon svgIcon="heroicons_outline:bell" />
+    @if (unreadCount() > 0) {
+      <span
+        class="absolute left-5 top-[3px] flex h-4 min-w-4 items-center justify-center rounded-full bg-teal-600 px-1 text-xs font-medium leading-4 text-indigo-50"
+        aria-hidden="true"
+      >
+        {{ unreadCount() }}
+      </span>
+    }
+  </button>
+
+  <p-popover #popover appendTo="body" styleClass="app-notifications-panel">
+    <ng-template #content>
+      <ng-container *ngTemplateOutlet="panel" />
+    </ng-template>
+  </p-popover>
+
+  @if (mobile()) {
+    <p-drawer position="full" [visible]="drawerOpen()" (visibleChange)="drawerOpen.set($event)">
+      <ng-template #headless>
+        <ng-container *ngTemplateOutlet="panel" />
+      </ng-template>
+    </p-drawer>
+  }
+}
+
+<ng-template #panel>
+  <div class="flex h-full flex-col" role="dialog" [attr.aria-label]="'notifications.title' | transloco">
+    <!-- Header -->
+    <div class="flex shrink-0 items-center bg-primary py-4 pl-6 pr-4 text-on-primary">
+      @if (mobile()) {
+        <button
+          type="button"
+          pButton
+          class="p-button-icon-only -ml-1 h-10 w-10 rounded-full p-0 text-on-primary hover:bg-white/10"
+          [text]="true"
+          [rounded]="true"
+          [attr.aria-label]="'notifications.close' | transloco"
+          (click)="close()"
+        >
+          <ui-icon svgIcon="heroicons_outline:x-mark" />
+        </button>
+      }
+      <div class="text-lg font-medium leading-10" [class.ml-3]="mobile()">{{ 'notifications.title' | transloco }}</div>
+    </div>
+
+    <!-- List -->
+    <div class="relative flex flex-auto flex-col divide-y overflow-y-auto bg-card sm:max-h-120">
+      @for (notification of notifications(); track notification.id) {
+        <div class="group relative flex hover:bg-gray-50 dark:hover:bg-black/5" [class.unread]="!notification.read">
+          @if (notification.link && notification.useRouter) {
+            <a class="flex flex-auto py-5 pl-6" [routerLink]="notification.link" (click)="markRead(notification); close()">
+              <ng-container *ngTemplateOutlet="body; context: { $implicit: notification }" />
+            </a>
+          } @else if (notification.link) {
+            <a class="flex flex-auto py-5 pl-6" target="_blank" rel="noopener" [href]="notification.link" (click)="markRead(notification); close()">
+              <ng-container *ngTemplateOutlet="body; context: { $implicit: notification }" />
+            </a>
+          } @else {
+            <div class="flex flex-auto py-5 pl-6">
+              <ng-container *ngTemplateOutlet="body; context: { $implicit: notification }" />
+            </div>
+          }
+
+          <!-- Mark as read (the backend has no mark-unread or delete) -->
+          <div class="relative my-5 ml-2 mr-6 flex w-6 flex-col">
+            @if (!notification.read) {
+              <button
+                type="button"
+                class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full hover:bg-hover"
+                [pTooltip]="'notifications.markAsRead' | transloco"
+                tooltipPosition="left"
+                [attr.aria-label]="'notifications.markAsRead' | transloco"
+                (click)="markRead(notification)"
+              >
+                <span class="h-2 w-2 rounded-full bg-primary"></span>
+              </button>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="flex flex-auto flex-col items-center justify-center px-8 py-16">
+          <div
+            class="flex h-14 w-14 items-center justify-center rounded-full bg-primary-100 text-primary-500 dark:bg-primary-600 dark:text-primary-300"
+          >
+            <ui-icon svgIcon="heroicons_outline:bell" />
+          </div>
+          <div class="mt-5 text-2xl font-semibold tracking-tight">{{ 'notifications.empty.title' | transloco }}</div>
+          <div class="mt-1 max-w-60 text-center text-md text-secondary">{{ 'notifications.empty.text' | transloco }}</div>
+        </div>
+      }
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #body let-notification>
+  @if (notification.image) {
+    <img class="mr-4 h-8 w-8 shrink-0 rounded-full object-cover" alt="" [src]="notification.image" />
+  } @else if (notification.icon) {
+    <div class="mr-4 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700">
+      <ui-icon class="size-5" [svgIcon]="notification.icon" />
+    </div>
+  }
+  <div class="flex min-w-0 flex-auto flex-col">
+    @if (notification.title) {
+      <div class="line-clamp-1 font-semibold">{{ notification.title }}</div>
+    }
+    @if (notification.description) {
+      <div class="line-clamp-2" [innerHTML]="notification.description"></div>
+    }
+    <div class="mt-2 text-sm leading-none text-secondary">{{ notification.time | date: 'MMM dd, h:mm a' }}</div>
+  </div>
+</ng-template>

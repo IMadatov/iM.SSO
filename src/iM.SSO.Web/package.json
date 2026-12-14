@@ -1,0 +1,68 @@
+{
+  "name": "im-sso-web",
+  "version": "19.0.0",
+  "description": "Fuse - Angular Admin Template and Starter Project",
+  "author": "https://themeforest.net/user/srcn",
+  "license": "https://themeforest.net/licenses/standard",
+  "private": true,
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "lint": "ng lint"
+  },
+  "lint-staged": {
+    "*.{ts,html}": [
+      "eslint --fix"
+    ],
+    "*.{js,json,scss,css}": [
+      "prettier --write"
+    ]
+  },
+  "dependencies": {
+    "@angular/animations": "20.3.9",
+    "@angular/cdk": "^20.2.10",
+    "@angular/common": "20.3.9",
+    "@angular/compiler": "20.3.9",
+    "@angular/core": "20.3.9",
+    "@angular/forms": "20.3.9",
+    "@angular/platform-browser": "20.3.9",
+    "@angular/router": "20.3.9",
+    "@jsverse/transloco": "^8.4.0",
+    "@ngx-formly/core": "^7.0.0",
+    "@ngx-formly/primeng": "^7.0.0",
+    "@primeuix/themes": "^1.2.5",
+    "primeicons": "^7.0.0",
+    "primeng": "^20.2.0",
+    "rxjs": "7.8.1",
+    "tslib": "2.6.2",
+    "tus-js-client": "^4.3.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^20.3.8",
+    "@angular/cli": "20.3.8",
+    "@angular/compiler-cli": "20.3.9",
+    "@eslint/js": "^9.39.0",
+    "@tailwindcss/typography": "^0.5.16",
+    "@types/jasmine": "5.1.2",
+    "angular-eslint": "20.7.0",
+    "autoprefixer": "^10.4.21",
+    "eslint": "^9.39.0",
+    "eslint-config-prettier": "^10.1.8",
+    "husky": "^9.1.7",
+    "jasmine-core": "5.1.1",
+    "karma": "6.4.2",
+    "karma-chrome-launcher": "3.2.0",
+    "karma-coverage": "2.2.1",
+    "karma-jasmine": "5.1.0",
+    "karma-jasmine-html-reporter": "^2.1.0",
+    "lint-staged": "^16.2.6",
+    "postcss": "^8.5.5",
+    "prettier": "^3.6.2",
+    "tailwindcss": "^3.4.17",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.46.3"
+  }
+}
