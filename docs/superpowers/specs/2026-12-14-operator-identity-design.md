@@ -1,107 +1,108 @@
 # Operator Identity — Design
 
 **Date:** 2026-12-14  
-**Status:** Approved for implementation  
-**Approach:** ASP.NET Identity + JWT + opaque refresh tokens; roles with permission claims
+**Status:** approved (revised for FE paths; tokens-only auth responses)  
+**Approach:** `User : EntityBase` + JWT + rotating refresh; **role → permission map in code (A)**; **`/api/auth/*` paths**; **no `AuthResponse.user`**
 
 ## Intent
 
-Local Identity for **system operators** who manage iM.SSO. Not end users, not external IdPs (One.ID / Entra / Google).
+Local auth for **admin-console operators**. Paths align with FE core auth; **sign-in / refresh / sign-in-with-token return tokens only**. Profile and permissions come from **`GET auth/me`** (and JWT claims for API authorization).
 
 ## Goals
 
-- Store operators with ASP.NET Identity on Postgres
-- Role-based **permission claims** for later API protection
-- Login and refresh token rotation
-- Seed `admin` and `moderator` for development
+- `/api/auth/*` for sign-in, refresh, session restore, sign-out, me
+- Role → permissions in code (A); `*` = all for Admin
+- Login + refresh rotation + sign-out
+- Seed admin / moderator
 
 ## Non-goals
 
-- Operator CRUD APIs (create/list/update)
-- End-user Identity or OAuth authorization server
-- Clients / Events feature APIs
-- External federation
-
-## Approaches considered
-
-1. **ASP.NET Identity + JWT** (chosen) — hashing, lockout, roles ready; Identity tables now  
-2. Custom user table + JWT — thinner schema; rebuild Identity features later  
-3. Identity + cookies — poor fit for API + Scalar
-
-## Model
-
-### User
-
-`ApplicationUser : IdentityUser<Guid>` with `DisplayName`, `IsActive`, `CreatedAt`.
-
-### Roles and permissions
-
-| Role | Permission claims |
-|------|-------------------|
-| `Admin` | `operators.manage`, `clients.manage`, `events.read` |
-| `Moderator` | `clients.manage`, `events.read` |
-
-Claim type: `permission`.  
-Policies registered: `CanManageOperators`, `CanManageClients`, `CanReadEvents` (unused by endpoints in this slice except readiness).
-
-### Refresh tokens
-
-Table `operator_refresh_tokens`:
-
-- `Id`, `UserId`, `TokenHash`, `ExpiresAt`, `CreatedAt`, `RevokedAt`, `ReplacedByTokenId`
-- Opaque token returned to client; only hash stored
-- Refresh **rotates**: revoke old, issue new access + refresh
-
-### Token lifetimes
-
-- Access JWT: **60 minutes**
-- Refresh: **7 days**
+- Embedding `user` on token responses (`AuthResponse` with user) — **not used**
+- Operator/admin CRUD, navigation, notifications, uploads
+- Forgot/reset mail flow (stubs OK)
+- End-user SSO / Identity EF schema
 
 ## API
 
-### `POST /api/operators/login`
+Base: `/api/auth/...`
 
-Request: `{ "username", "password" }`  
-Response (success):
+| Method | Path | Body | Success |
+|--------|------|------|---------|
+| POST | `auth/sign-in` | `{ email, password }` | `TokenResponse` |
+| POST | `auth/refresh` | `{ refreshToken }` | `TokenResponse` |
+| POST | `auth/sign-in-with-token` | `{ accessToken }` | `TokenResponse` |
+| POST | `auth/sign-out` | Bearer | `{ success: true }` |
+| GET | `auth/me` | Bearer | `MeResponse` |
+| POST | `auth/forgot-password` | `{ email }` | 200 empty |
+| POST | `auth/reset-password` | `{ token, password }` | stub |
+
+### `TokenResponse` (no user)
 
 ```json
-{ "accessToken": "...", "refreshToken": "...", "expiresAt": "..." }
+{
+  "accessToken": "...",
+  "refreshToken": "...",
+  "expiresIn": 3600
+}
 ```
 
-`expiresAt` is the access-token expiry (UTC).  
-401 on bad credentials or inactive user. Roles/permissions live in JWT claims only.
+`expiresIn` = access TTL in **seconds**.
 
-### `POST /api/operators/refresh`
+### `MeResponse` (`GET auth/me`)
 
-Request: `{ "refreshToken" }`  
-Response: same three fields.  
-401 if missing, expired, revoked, or reuse after rotation.
+```json
+{
+  "id": "...",
+  "email": "...",
+  "name": "...",
+  "permissions": ["*"]
+}
+```
+
+Optional later: `avatar`, `status`.
+
+Login key = **email**. Permissions for UI via **me** (or JWT); API policies via permission claims.
+
+## Model
+
+### `User`
+
+- Email required, unique (normalized)
+- `DisplayName` → `me.name`
+- `Role` → `Permissions.ByRole`
+- `PasswordHash`, `IsActive`, `EntityBase`
+
+### Roles (code map A)
+
+| Role | permissions |
+|------|-------------|
+| `Admin` | `['*']` |
+| `Moderator` | `admin.read`, `clients.manage`, `events.read` |
+
+JWT: `sub`, `email`, `name`, `role`, `permission` claims (+ `sid` for session).
+
+### Refresh
+
+`OperatorRefreshToken` + rotation; `SessionId` / JWT `sid` for sign-out.  
+Access **3600s**; refresh **7 days**.
 
 ## Seed
 
-| Username | Role | Password |
-|----------|------|----------|
-| `admin` | `Admin` | `Qwerty123$` |
-| `moderator` | `Moderator` | `Qwerty123$` |
-
-Seed only when no users exist. Password also overridable via config (`Seed:OperatorPassword`) for non-dev environments; default matches table above.
+| Email | Role | Password |
+|-------|------|----------|
+| `admin@example.com` | `Admin` | `Qwerty123$` (`Seed:OperatorPassword`) |
+| `moderator@example.com` | `Moderator` | same |
 
 ## Placement
 
-- `Common/Identity` — user, roles, permissions, policies  
-- `Common/Persistence` — IdentityDbContext, refresh entity, migration, initializer  
-- `Features/Operators` — Login, Refresh endpoints  
-- `Program.cs` — Identity, JWT auth, policies, migrate/seed
+`Features/Auth`, `Common/Identity`, `Common/Security`, migration/seed, `Program.cs`.
 
-## Testing
+## Note for FE
 
-- Unit: permission map for Admin vs Moderator  
-- Smoke: assembly still loads  
-- Manual: login + refresh via Scalar after Aspire run
+Current `AuthService` expects `user` on sign-in/refresh — **adapt later**: store tokens from `TokenResponse`, then `GET auth/me` (or read claims). Backend does not return embedded user on token endpoints.
 
 ## Success criteria
 
-- Migrate + seed creates Identity schema and two operators  
-- Login returns only `accessToken`, `refreshToken`, `expiresAt`  
-- Access JWT validates and contains role + permission claims  
-- Refresh rotates and invalidates the previous refresh token  
+- Token endpoints return only `accessToken`, `refreshToken`, `expiresIn`
+- `GET auth/me` returns id/email/name/permissions
+- Refresh single-use; sign-out invalidates session

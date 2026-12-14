@@ -13,6 +13,8 @@ public sealed class OperatorRefreshTokenConfiguration : IEntityTypeConfiguration
         builder.Property(x => x.TokenHash).HasMaxLength(128).IsRequired();
         builder.HasIndex(x => x.TokenHash).IsUnique();
         builder.HasIndex(x => x.UserId);
+        builder.HasIndex(x => x.SessionId);
+        builder.Property(x => x.SessionId).IsRequired();
         builder.Property(x => x.ExpiresAt).IsRequired();
     }
 }

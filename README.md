@@ -53,8 +53,19 @@ With the API running in Development:
 
 ## Status
 
-Scaffold + `EntityBase` + `User` + slim queryable helpers (`Common/Queryable`).
-Manual mapping via EF `Select`. No BaseCrud package (keeps Vertical Slice). Auth next on request.
+Scaffold + `EntityBase` + operator auth (`/api/auth/*`) + slim queryable helpers.
+Manual mapping via EF `Select`. No BaseCrud package (keeps Vertical Slice).
+
+### Operator auth
+
+| | |
+|--|--|
+| Sign-in | `POST /api/auth/sign-in` `{ email, password }` → `{ accessToken, refreshToken, expiresIn }` |
+| Refresh | `POST /api/auth/refresh` `{ refreshToken }` |
+| Me | `GET /api/auth/me` (Bearer) → `{ id, email, name, permissions }` |
+| Seed | `admin@example.com` / `moderator@example.com` — password `Qwerty123$` (`Seed:OperatorPassword`) |
+
+Admin UI `AuthService` still expects embedded `user` on token responses — adapt FE to call `me` separately (or keep `devMock` until then).
 
 ### Queryable usage (VSA)
 
