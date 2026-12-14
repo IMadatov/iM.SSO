@@ -32,6 +32,24 @@ With the API running in Development:
 - OpenAPI JSON: `/openapi/v1.json`
 - Scalar UI: `/scalar`
 
+
 ## Status
 
-Scaffold only. Features not added yet — next steps on request.
+Scaffold + `EntityBase` + `User` + slim queryable helpers (`Common/Queryable`).
+Manual mapping via EF `Select`. No BaseCrud package (keeps Vertical Slice). Auth next on request.
+
+### Queryable usage (VSA)
+
+PrimeNG-style filters on `QueryRequest.Filters` (`field → { value, matchMode }`), then sort → project → page:
+
+```csharp
+var result = await db.Users
+    .AsNoTracking()
+    .ApplyFilters(request)
+    .ApplySort(request)
+    .Select(u => new UserListItem(u.Id, u.UserName, u.DisplayName))
+    .ToPagedResultAsync(request, ct);
+```
+
+`matchMode` is `FilterMatchMode` (`Equals`, `NotEquals`, `Contains`, `StartsWith`, `EndsWith`, `Gt`/`Gte`/`Lt`/`Lte`, `IsNull`/`IsNotNull`; JSON camelCase). Unknown field is ignored.
+

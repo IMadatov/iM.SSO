@@ -1,15 +1,87 @@
+using System.Linq.Expressions;
+using System.Reflection;
+using iM.SSO.Api.Common.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace iM.SSO.Api.Common.Persistence;
 
-/// <summary>
-/// Empty DbContext stub for Phase 0. Entities arrive with feature slices.
-/// </summary>
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+    public DbSet<User> Users => Set<User>();
+    public DbSet<OperatorRefreshToken> OperatorRefreshTokens => Set<OperatorRefreshToken>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        ApplyEntityBaseConventions(modelBuilder);
         base.OnModelCreating(modelBuilder);
+    }
+
+    private static void ApplyEntityBaseConventions(ModelBuilder modelBuilder)
+    {
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            var clrType = entityType.ClrType;
+            if (clrType.IsAbstract || !IsEntityBase(clrType))
+            {
+                continue;
+            }
+
+            ConfigureAuditStringLengths(entityType);
+
+            var method = typeof(AppDbContext)
+                .GetMethod(nameof(SetSoftDeleteFilter), BindingFlags.NonPublic | BindingFlags.Static)!
+                .MakeGenericMethod(clrType);
+            method.Invoke(null, [modelBuilder]);
+        }
+    }
+
+    private static bool IsEntityBase(Type type)
+    {
+        for (var current = type; current is not null; current = current.BaseType)
+        {
+            if (current == typeof(EntityBase))
+            {
+                return true;
+            }
+
+            if (current.IsGenericType && current.GetGenericTypeDefinition() == typeof(EntityBase<>))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static void ConfigureAuditStringLengths(IMutableEntityType entityType)
+    {
+        var createdBy = entityType.FindProperty(nameof(EntityBase.CreatedBy));
+        if (createdBy is not null)
+        {
+            createdBy.SetMaxLength(256);
+        }
+
+        var updatedBy = entityType.FindProperty(nameof(EntityBase.UpdatedBy));
+        if (updatedBy is not null)
+        {
+            updatedBy.SetMaxLength(256);
+        }
+    }
+
+    private static void SetSoftDeleteFilter<TEntity>(ModelBuilder modelBuilder)
+        where TEntity : class
+    {
+        modelBuilder.Entity<TEntity>().HasQueryFilter(CreateSoftDeleteFilter<TEntity>());
+    }
+
+    private static Expression<Func<TEntity, bool>> CreateSoftDeleteFilter<TEntity>()
+        where TEntity : class
+    {
+        var parameter = Expression.Parameter(typeof(TEntity), "e");
+        var property = Expression.Property(parameter, nameof(EntityBase.IsDeleted));
+        var condition = Expression.Equal(property, Expression.Constant(false));
+        return Expression.Lambda<Func<TEntity, bool>>(condition, parameter);
     }
 }
