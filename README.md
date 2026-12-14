@@ -15,6 +15,19 @@ This starts:
 - **pgAdmin** — optional DB UI
 - Aspire dashboard — local logs, traces, endpoints
 
+## Admin UI (Fuse)
+
+Operator admin SPA (Angular). End-user SSO sign-in UI is a separate app later.
+
+```bash
+cd src/iM.SSO.Web
+npm start
+```
+
+- URL: http://localhost:4222
+- Dev mock login: `admin@example.com` / `admin`
+- Not hosted by Aspire yet; not wired to iM.SSO.Api yet
+
 ## Solution layout
 
 ```
@@ -22,6 +35,7 @@ iM.SSO.slnx
 ├── src/iM.SSO.AppHost          # Aspire orchestrator (dev)
 ├── src/iM.SSO.ServiceDefaults  # health, OTEL, resilience
 ├── src/iM.SSO.Api              # API host
+├── src/iM.SSO.Web              # Fuse admin UI (Angular; not in .slnx)
 └── tests/iM.SSO.Api.Tests
 ```
 
