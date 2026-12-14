@@ -11,6 +11,7 @@ dotnet run --project src/iM.SSO.AppHost
 This starts:
 
 - **api** — `iM.SSO.Api`
+- **web** — Fuse admin UI (`src/iM.SSO.Web`)
 - **postgres** / **sso-db** — database for later EF features
 - **pgAdmin** — optional DB UI
 - Aspire dashboard — local logs, traces, endpoints
@@ -19,14 +20,16 @@ This starts:
 
 Operator admin SPA (Angular). End-user SSO sign-in UI is a separate app later.
 
+Also started by Aspire AppHost (resource **web**). Standalone:
+
 ```bash
 cd src/iM.SSO.Web
 npm start
 ```
 
-- URL: http://localhost:4222
+- Standalone URL: http://localhost:4222 (Aspire assigns `PORT` when hosted)
 - Dev mock login: `admin@example.com` / `admin`
-- Not hosted by Aspire yet; not wired to iM.SSO.Api yet
+- Not wired to iM.SSO.Api yet
 
 ## Solution layout
 
