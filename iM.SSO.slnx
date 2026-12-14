@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/iM.SSO.Api/iM.SSO.Api.csproj" />
+    <Project Path="src/iM.SSO.AppHost/iM.SSO.AppHost.csproj" />
+    <Project Path="src/iM.SSO.ServiceDefaults/iM.SSO.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/iM.SSO.Api.Tests/iM.SSO.Api.Tests.csproj" />
+  </Folder>
+</Solution>
