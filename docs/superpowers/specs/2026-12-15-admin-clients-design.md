@@ -62,7 +62,7 @@ Base: `/api/admin/clients` · OpenAPI tag `AdminClients`
 | POST | `/` | `clients.manage` | `ClientSecretResponse` |
 | PUT | `/{id:guid}` | `clients.manage` | `ClientResponse` |
 | DELETE | `/{id:guid}` | `clients.manage` | soft-delete |
-| POST | `/{id:guid}/repair` | `clients.manage` | restore → `ClientResponse` |
+| GET | `/repair/{id:guid}` | `clients.manage` | restore → `ClientResponse` (same shape as Admins/Roles) |
 | POST | `/{id:guid}/rotate-secret` | `clients.manage` | `ClientSecretResponse` |
 
 ### DTOs
