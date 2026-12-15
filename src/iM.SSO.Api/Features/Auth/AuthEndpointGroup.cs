@@ -14,15 +14,71 @@ public sealed class AuthEndpointGroup : IEndpointGroup
 {
     public void Map(IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/auth").WithTags("Auth");
+        // Tag "OperatorAuth" → Orval `OperatorAuthService` (avoids clashing with FE AuthService).
+        var group = app.MapGroup("/api/auth").WithTags("OperatorAuth");
 
-        group.MapPost("/sign-in", SignInAsync);
-        group.MapPost("/refresh", RefreshAsync);
-        group.MapPost("/sign-in-with-token", SignInWithTokenAsync);
-        group.MapPost("/sign-out", SignOutAsync).AllowAnonymous();
-        group.MapGet("/me", MeAsync).RequireAuthorization();
-        group.MapPost("/forgot-password", ForgotPasswordAsync);
-        group.MapPost("/reset-password", ResetPasswordAsync);
+        group.MapPost("/sign-in", SignInAsync)
+            .WithName("SignIn")
+            .WithSummary("Operator email/password sign-in")
+            .WithDescription(
+                "Authenticates an operator with email and password. Returns access + refresh tokens only. " +
+                "Call Me for profile, roles, and permissions. 401 if credentials are invalid or the user is blocked.")
+            .Produces<TokenResponse>()
+            .Produces(StatusCodes.Status401Unauthorized);
+
+        group.MapPost("/refresh", RefreshAsync)
+            .WithName("Refresh")
+            .WithSummary("Refresh access token")
+            .WithDescription(
+                "Exchanges a valid refresh token for a new access + refresh token pair. " +
+                "401 if the refresh token is missing, expired, or revoked.")
+            .Produces<TokenResponse>()
+            .Produces(StatusCodes.Status401Unauthorized);
+
+        group.MapPost("/sign-in-with-token", SignInWithTokenAsync)
+            .WithName("SignInWithToken")
+            .WithSummary("Sign in with one-time / invite token")
+            .WithDescription(
+                "Completes sign-in using a short-lived invite or magic token. Returns access + refresh tokens. " +
+                "401 if the token is invalid or spent.")
+            .Produces<TokenResponse>()
+            .Produces(StatusCodes.Status401Unauthorized);
+
+        group.MapPost("/sign-out", SignOutAsync)
+            .WithName("SignOut")
+            .WithSummary("Sign out and revoke refresh session")
+            .WithDescription(
+                "Revokes the current refresh session when a refresh token is supplied. " +
+                "AllowAnonymous so clients can clear local state even without a valid access token.")
+            .AllowAnonymous()
+            .Produces<SignOutResponse>()
+            .Produces(StatusCodes.Status401Unauthorized);
+
+        group.MapGet("/me", MeAsync)
+            .WithName("Me")
+            .WithSummary("Current operator profile")
+            .WithDescription(
+                "Returns the authenticated operator: id, email, display name, role names, and effective permission keys " +
+                "(union of role + user permissions). Requires Bearer access token.")
+            .RequireAuthorization()
+            .Produces<MeResponse>()
+            .Produces(StatusCodes.Status401Unauthorized);
+
+        group.MapPost("/forgot-password", ForgotPasswordAsync)
+            .WithName("ForgotPassword")
+            .WithSummary("Request password reset email")
+            .WithDescription(
+                "Starts the forgot-password flow for the given email. Always returns 200 to avoid account enumeration. " +
+                "Email delivery may be stubbed in development.")
+            .Produces(StatusCodes.Status200OK);
+
+        group.MapPost("/reset-password", ResetPasswordAsync)
+            .WithName("ResetPassword")
+            .WithSummary("Reset password with token")
+            .WithDescription(
+                "Completes password reset using a reset token and new password. " +
+                "Currently returns 501 Not Implemented until the email reset pipeline is wired.")
+            .Produces(StatusCodes.Status501NotImplemented);
     }
 
     private static async Task<IResult> SignInAsync(
@@ -49,6 +105,10 @@ public sealed class AuthEndpointGroup : IEndpointGroup
         {
             return Results.Unauthorized();
         }
+
+        user.LastLoginAt = DateTimeOffset.UtcNow;
+        user.UpdatedAt = user.LastLoginAt.Value;
+        await db.SaveChangesAsync(cancellationToken);
 
         var pair = await tokens.IssueAsync(user, cancellationToken: cancellationToken);
         return Results.Ok(ToResponse(pair));
@@ -91,6 +151,7 @@ public sealed class AuthEndpointGroup : IEndpointGroup
     private static async Task<IResult> MeAsync(
         ClaimsPrincipal principal,
         AppDbContext db,
+        IPermissionResolver permissionResolver,
         CancellationToken cancellationToken)
     {
         var sub = principal.FindFirstValue(ClaimTypes.NameIdentifier)
@@ -106,11 +167,12 @@ public sealed class AuthEndpointGroup : IEndpointGroup
             return Results.Unauthorized();
         }
 
+        var permissions = await permissionResolver.GetEffectivePermissionsAsync(user.Id, cancellationToken);
         return Results.Ok(new MeResponse(
             user.Id.ToString(),
             user.Email,
             user.DisplayName,
-            Permissions.ForRole(user.Role).ToArray()));
+            permissions));
     }
 
     private static IResult ForgotPasswordAsync([FromBody] ForgotPasswordRequest _) =>

@@ -4,9 +4,11 @@ using iM.SSO.Api.Common.Extensions;
 using iM.SSO.Api.Common.Identity;
 using iM.SSO.Api.Common.Persistence;
 using iM.SSO.Api.Common.Persistence.Entities;
+using iM.SSO.Api.Common.Persistence.Interceptors;
 using iM.SSO.Api.Common.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 
@@ -19,14 +21,30 @@ builder.Services.AddOpenApi(options =>
     {
         document.Info.Title = "iM.SSO";
         document.Info.Version = "v1";
-        document.Info.Description = "Department Single Sign-On API";
+        document.Info.Description =
+            """
+            Department Single Sign-On admin API.
+
+            **Auth:** JWT Bearer from `POST /api/auth/sign-in` (or refresh / sign-in-with-token).
+            Call `GET /api/auth/me` for profile, roles, and effective permissions.
+
+            **FE / agents:** Prefer regenerated clients from `openapi.json` (Orval under `src/iM.SSO.Web`).
+            Operation `summary`/`description` and schema names are the contract — match DTO field names (camelCase JSON).
+            """;
         return Task.CompletedTask;
     });
 });
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<AuditSaveChangesInterceptor>();
+builder.Services.AddSingleton<IDbContextOptionsConfiguration<AppDbContext>, AuditInterceptorDbContextConfiguration>();
+
 builder.AddNpgsqlDbContext<AppDbContext>("sso-db");
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<IPermissionResolver, PermissionResolver>();
 builder.Services.AddScoped<IOperatorTokenService, OperatorTokenService>();
 
 var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
@@ -56,6 +74,24 @@ builder.Services
 
 builder.Services.AddAuthorization(AuthorizationPolicies.AddOperatorPolicies);
 
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+        policy
+            .SetIsOriginAllowed(static origin =>
+            {
+                if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+                {
+                    return false;
+                }
+
+                return uri.Host is "localhost" or "127.0.0.1";
+            })
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials());
+});
+
 var app = builder.Build();
 
 await OperatorDbInitializer.InitializeAsync(app.Services);
@@ -73,6 +109,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapEndpointGroups();

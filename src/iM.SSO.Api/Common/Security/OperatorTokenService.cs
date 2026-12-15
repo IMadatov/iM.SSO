@@ -12,7 +12,8 @@ namespace iM.SSO.Api.Common.Security;
 
 public sealed class OperatorTokenService(
     AppDbContext db,
-    IOptions<JwtOptions> jwtOptions) : IOperatorTokenService
+    IOptions<JwtOptions> jwtOptions,
+    IPermissionResolver permissionResolver) : IOperatorTokenService
 {
     public const string SessionIdClaim = "sid";
 
@@ -55,7 +56,7 @@ public sealed class OperatorTokenService(
         existing.UpdatedAt = now;
 
         var expires = now.AddMinutes(_jwt.AccessTokenMinutes);
-        var accessToken = CreateAccessToken(user, existing.SessionId, now, expires);
+        var accessToken = await CreateAccessTokenAsync(user, existing.SessionId, now, expires, cancellationToken);
         var refreshPlain = TokenHasher.GenerateRefreshToken();
         var replacement = new OperatorRefreshToken
         {
@@ -151,6 +152,25 @@ public sealed class OperatorTokenService(
         return true;
     }
 
+    public async Task RevokeAllSessionsForUserAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var tokens = await db.OperatorRefreshTokens
+            .Where(t => t.UserId == userId && t.RevokedAt == null)
+            .ToListAsync(cancellationToken);
+
+        foreach (var token in tokens)
+        {
+            token.RevokedAt = now;
+            token.UpdatedAt = now;
+        }
+
+        if (tokens.Count > 0)
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+    }
+
     private async Task<TokenPairResult> IssueCoreAsync(
         User user,
         Guid sessionId,
@@ -172,7 +192,7 @@ public sealed class OperatorTokenService(
         }
 
         var expires = now.AddMinutes(_jwt.AccessTokenMinutes);
-        var accessToken = CreateAccessToken(user, sessionId, now, expires);
+        var accessToken = await CreateAccessTokenAsync(user, sessionId, now, expires, cancellationToken);
         var refreshPlain = TokenHasher.GenerateRefreshToken();
         var refreshEntity = new OperatorRefreshToken
         {
@@ -196,20 +216,32 @@ public sealed class OperatorTokenService(
         };
     }
 
-    private string CreateAccessToken(User user, Guid sessionId, DateTimeOffset now, DateTimeOffset expires)
+    private async Task<string> CreateAccessTokenAsync(
+        User user,
+        Guid sessionId,
+        DateTimeOffset now,
+        DateTimeOffset expires,
+        CancellationToken cancellationToken)
     {
+        var roles = await permissionResolver.GetRoleNamesAsync(user.Id, cancellationToken);
+        var permissions = await permissionResolver.GetEffectivePermissionsAsync(user.Id, cancellationToken);
+
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, user.Email),
             new("name", user.DisplayName),
-            new("role", user.Role),
-            new(ClaimTypes.Role, user.Role),
             new(SessionIdClaim, sessionId.ToString()),
             new("typ", "admin"),
         };
 
-        foreach (var permission in Permissions.ForRole(user.Role))
+        foreach (var role in roles)
+        {
+            claims.Add(new Claim("role", role));
+            claims.Add(new Claim(ClaimTypes.Role, role));
+        }
+
+        foreach (var permission in permissions)
         {
             claims.Add(new Claim(Permissions.ClaimType, permission));
         }

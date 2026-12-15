@@ -37,9 +37,36 @@ public static class OperatorDbInitializer
         }
 
         var now = DateTimeOffset.UtcNow;
-        db.Users.AddRange(
-            CreateUser("admin", "admin@example.com", "Admin", SystemRoles.Admin, password, hasher, now),
-            CreateUser("moderator", "moderator@example.com", "Moderator", SystemRoles.Moderator, password, hasher, now));
+        var rolesByName = new Dictionary<string, Role>(StringComparer.Ordinal);
+        foreach (var (roleName, permissions) in Permissions.SeedByRole)
+        {
+            var role = new Role
+            {
+                Id = Guid.NewGuid(),
+                Name = roleName,
+                NormalizedName = roleName.ToUpperInvariant(),
+                CreatedAt = now,
+                UpdatedAt = now,
+            };
+            foreach (var permission in permissions)
+            {
+                role.Permissions.Add(new RolePermission
+                {
+                    RoleId = role.Id,
+                    Permission = permission,
+                });
+            }
+
+            db.Roles.Add(role);
+            rolesByName[roleName] = role;
+        }
+
+        var admin = CreateUser("admin", "admin@example.com", "Admin", password, hasher, now);
+        var moderator = CreateUser("moderator", "moderator@example.com", "Moderator", password, hasher, now);
+        db.Users.AddRange(admin, moderator);
+        db.UserRoles.AddRange(
+            new UserRole { UserId = admin.Id, RoleId = rolesByName[SystemRoles.Admin].Id },
+            new UserRole { UserId = moderator.Id, RoleId = rolesByName[SystemRoles.Moderator].Id });
 
         await db.SaveChangesAsync(cancellationToken);
     }
@@ -48,7 +75,6 @@ public static class OperatorDbInitializer
         string userName,
         string email,
         string displayName,
-        string role,
         string password,
         IPasswordHasher<User> hasher,
         DateTimeOffset now)
@@ -61,7 +87,6 @@ public static class OperatorDbInitializer
             Email = email,
             NormalizedEmail = email.ToUpperInvariant(),
             DisplayName = displayName,
-            Role = role,
             IsActive = true,
             CreatedAt = now,
             UpdatedAt = now,

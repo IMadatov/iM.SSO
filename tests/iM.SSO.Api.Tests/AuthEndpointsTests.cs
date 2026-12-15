@@ -67,7 +67,6 @@ public sealed class AuthEndpointsTests : IClassFixture<AuthWebApplicationFactory
                 Email = "inactive@example.com",
                 NormalizedEmail = "INACTIVE@EXAMPLE.COM",
                 DisplayName = "Inactive",
-                Role = SystemRoles.Moderator,
                 IsActive = false,
                 CreatedAt = now,
                 UpdatedAt = now,

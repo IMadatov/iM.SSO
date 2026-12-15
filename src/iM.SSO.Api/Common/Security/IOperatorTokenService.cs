@@ -11,4 +11,6 @@ public interface IOperatorTokenService
     Task<TokenPairResult?> ReissueFromAccessAsync(string accessToken, CancellationToken cancellationToken = default);
 
     Task<bool> RevokeSessionAsync(string accessToken, CancellationToken cancellationToken = default);
+
+    Task RevokeAllSessionsForUserAsync(Guid userId, CancellationToken cancellationToken = default);
 }

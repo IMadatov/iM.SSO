@@ -1,7 +1,9 @@
 using iM.SSO.Api.Common.Persistence;
+using iM.SSO.Api.Common.Persistence.Interceptors;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -24,8 +26,14 @@ public sealed class AuthWebApplicationFactory : WebApplicationFactory<Program>
                 services.Remove(descriptor);
             }
 
-            services.AddDbContext<AppDbContext>(options =>
-                options.UseInMemoryDatabase(_dbName));
+            services.AddHttpContextAccessor();
+            services.TryAddSingleton(TimeProvider.System);
+            services.TryAddSingleton<AuditSaveChangesInterceptor>();
+            services.TryAddSingleton<IDbContextOptionsConfiguration<AppDbContext>, AuditInterceptorDbContextConfiguration>();
+
+            services.AddDbContext<AppDbContext>((sp, options) =>
+                options.UseInMemoryDatabase(_dbName)
+                    .AddInterceptors(sp.GetRequiredService<AuditSaveChangesInterceptor>()));
         });
     }
 
