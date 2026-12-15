@@ -15,6 +15,10 @@
 export * from './adminCreateRequest';
 export * from './adminResponse';
 export * from './adminUpdateRequest';
+export * from './clientCreateRequest';
+export * from './clientResponse';
+export * from './clientSecretResponse';
+export * from './clientUpdateRequest';
 export * from './forgotPasswordRequest';
 export * from './jsonElement';
 export * from './meResponse';
@@ -37,5 +41,6 @@ export * from './tableFilterValue';
 export * from './tableQueryRequest';
 export * from './tableQueryRequestFilters';
 export * from './tableQueryResponseOfAdminResponse';
+export * from './tableQueryResponseOfClientResponse';
 export * from './tableQueryResponseOfRoleResponse';
 export * from './tokenResponse';

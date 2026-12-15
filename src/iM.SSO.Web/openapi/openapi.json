@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "iM.SSO",
-    "description": "Department Single Sign-On admin API.\r\n\r\n**Auth:** JWT Bearer from \u0060POST /api/auth/sign-in\u0060 (or refresh / sign-in-with-token).\r\nCall \u0060GET /api/auth/me\u0060 for profile, roles, and effective permissions.\r\n\r\n**FE / agents:** Prefer regenerated clients from \u0060openapi.json\u0060 (Orval under \u0060src/iM.SSO.Web\u0060).\r\nOperation \u0060summary\u0060/\u0060description\u0060 and schema names are the contract \u2014 match DTO field names (camelCase JSON).",
+    "description": "Department Single Sign-On admin API.\n\n**Auth:** JWT Bearer from \u0060POST /api/auth/sign-in\u0060 (or refresh / sign-in-with-token).\nCall \u0060GET /api/auth/me\u0060 for profile, roles, and effective permissions.\n\n**FE / agents:** Prefer regenerated clients from \u0060openapi.json\u0060 (Orval under \u0060src/iM.SSO.Web\u0060).\nOperation \u0060summary\u0060/\u0060description\u0060 and schema names are the contract \u2014 match DTO field names (camelCase JSON).",
     "version": "v1"
   },
   "servers": [
@@ -802,6 +802,347 @@
         }
       }
     },
+    "/api/admin/clients": {
+      "get": {
+        "tags": [
+          "AdminClients"
+        ],
+        "summary": "List application clients",
+        "description": "Returns every non-archived OAuth application client. Requires CanReadClients.",
+        "operationId": "ListClients",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClientResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdminClients"
+        ],
+        "summary": "Create application client",
+        "description": "Registers a new OAuth application client and returns the plaintext client secret once. Requires CanManageClients.",
+        "operationId": "CreateClient",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientSecretResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/clients/pagination": {
+      "post": {
+        "tags": [
+          "AdminClients"
+        ],
+        "summary": "Paginate application clients",
+        "description": "Server-side filter/sort/page over active application clients. Body is TableQueryRequest.",
+        "operationId": "PaginateClients",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TableQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableQueryResponseOfClientResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/clients/pagination/archive": {
+      "post": {
+        "tags": [
+          "AdminClients"
+        ],
+        "summary": "Paginate archived application clients",
+        "description": "Same table query as PaginateClients but only soft-deleted clients.",
+        "operationId": "PaginateArchivedClients",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TableQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableQueryResponseOfClientResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/clients/{id}": {
+      "get": {
+        "tags": [
+          "AdminClients"
+        ],
+        "summary": "Get application client by id",
+        "description": "Returns one active client. Never includes secret or hash. 404 if missing or archived.",
+        "operationId": "GetClient",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "AdminClients"
+        ],
+        "summary": "Update application client",
+        "description": "Updates client metadata. Does not rotate the secret. Requires CanManageClients.",
+        "operationId": "UpdateClient",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminClients"
+        ],
+        "summary": "Archive (soft-delete) application client",
+        "description": "Soft-deletes the client. Use RepairClient to restore. Requires CanManageClients.",
+        "operationId": "DeleteClient",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/admin/clients/archive/{id}": {
+      "get": {
+        "tags": [
+          "AdminClients"
+        ],
+        "summary": "Get archived application client by id",
+        "description": "Returns one soft-deleted client. 404 if not found in archive.",
+        "operationId": "GetArchivedClient",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/admin/clients/repair/{id}": {
+      "get": {
+        "tags": [
+          "AdminClients"
+        ],
+        "summary": "Restore archived application client",
+        "description": "Clears soft-delete on an archived client. Requires CanManageClients.",
+        "operationId": "RepairClient",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/admin/clients/{id}/rotate-secret": {
+      "post": {
+        "tags": [
+          "AdminClients"
+        ],
+        "summary": "Rotate client secret",
+        "description": "Generates a new client secret, replaces the stored hash, and returns the plaintext once. Requires CanManageClients.",
+        "operationId": "RotateClientSecret",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientSecretResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/admin/roles": {
       "get": {
         "tags": [
@@ -1230,6 +1571,168 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "ClientCreateRequest": {
+        "required": [
+          "clientId",
+          "name",
+          "redirectUris",
+          "requestsPerSecond",
+          "isEnabled"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "redirectUris": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requestsPerSecond": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "isEnabled": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "ClientResponse": {
+        "required": [
+          "id",
+          "clientId",
+          "name",
+          "redirectUris",
+          "requestsPerSecond",
+          "isEnabled",
+          "createdAt",
+          "updatedAt",
+          "deletedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "redirectUris": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requestsPerSecond": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deletedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ClientSecretResponse": {
+        "required": [
+          "id",
+          "clientId",
+          "clientSecret"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "clientSecret": {
+            "type": "string"
+          }
+        }
+      },
+      "ClientUpdateRequest": {
+        "required": [
+          "clientId",
+          "name",
+          "redirectUris",
+          "requestsPerSecond",
+          "isEnabled"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "redirectUris": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "requestsPerSecond": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "isEnabled": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -1669,6 +2172,25 @@
           }
         }
       },
+      "TableQueryResponseOfClientResponse": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientResponse"
+            }
+          }
+        }
+      },
       "TableQueryResponseOfRoleResponse": {
         "type": "object",
         "properties": {
@@ -1723,6 +2245,9 @@
     },
     {
       "name": "AdminOperators"
+    },
+    {
+      "name": "AdminClients"
     }
   ]
 }
