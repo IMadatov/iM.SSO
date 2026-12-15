@@ -14,6 +14,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
     public DbSet<UserPermission> UserPermissions => Set<UserPermission>();
     public DbSet<OperatorRefreshToken> OperatorRefreshTokens => Set<OperatorRefreshToken>();
+    public DbSet<ApplicationClient> ApplicationClients => Set<ApplicationClient>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

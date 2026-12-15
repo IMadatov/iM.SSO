@@ -9,6 +9,7 @@ public static class Permissions
     public const string AdminWrite = "admin.write";
     public const string RoleRead = "role.read";
     public const string RoleWrite = "role.write";
+    public const string ClientsRead = "clients.read";
     public const string ClientsManage = "clients.manage";
     public const string EventsRead = "events.read";
     public const string OperatorsManage = "operators.manage";
@@ -19,6 +20,7 @@ public static class Permissions
         AdminWrite,
         RoleRead,
         RoleWrite,
+        ClientsRead,
         ClientsManage,
         EventsRead,
         OperatorsManage,
@@ -29,7 +31,7 @@ public static class Permissions
         new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
             [SystemRoles.Admin] = [All],
-            [SystemRoles.Moderator] = [AdminRead, ClientsManage, EventsRead, RoleRead],
+            [SystemRoles.Moderator] = [AdminRead, ClientsRead, ClientsManage, EventsRead, RoleRead],
         };
 
     public static bool IsKnown(string permission) =>

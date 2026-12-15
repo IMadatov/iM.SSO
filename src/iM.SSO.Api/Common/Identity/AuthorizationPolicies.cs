@@ -5,6 +5,7 @@ namespace iM.SSO.Api.Common.Identity;
 public static class AuthorizationPolicies
 {
     public const string CanManageOperators = "CanManageOperators";
+    public const string CanReadClients = "CanReadClients";
     public const string CanManageClients = "CanManageClients";
     public const string CanReadEvents = "CanReadEvents";
     public const string CanReadAdmins = "CanReadAdmins";
@@ -15,6 +16,7 @@ public static class AuthorizationPolicies
     public static void AddOperatorPolicies(AuthorizationOptions options)
     {
         options.AddPolicy(CanManageOperators, p => p.RequireAssertion(Has(Permissions.OperatorsManage)));
+        options.AddPolicy(CanReadClients, p => p.RequireAssertion(Has(Permissions.ClientsRead)));
         options.AddPolicy(CanManageClients, p => p.RequireAssertion(Has(Permissions.ClientsManage)));
         options.AddPolicy(CanReadEvents, p => p.RequireAssertion(Has(Permissions.EventsRead)));
         options.AddPolicy(CanReadAdmins, p => p.RequireAssertion(Has(Permissions.AdminRead)));
