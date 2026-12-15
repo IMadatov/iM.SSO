@@ -63,6 +63,7 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
         });
         Assert.Equal(HttpStatusCode.OK, update.StatusCode);
         using var updatedDoc = await JsonDocument.ParseAsync(await update.Content.ReadAsStreamAsync());
+        AssertSecretAbsent(updatedDoc.RootElement);
         Assert.Equal(40, updatedDoc.RootElement.GetProperty("requestsPerSecond").GetInt32());
         Assert.False(updatedDoc.RootElement.GetProperty("isEnabled").GetBoolean());
         var uris = updatedDoc.RootElement.GetProperty("redirectUris").EnumerateArray().Select(e => e.GetString()).ToArray();
@@ -80,9 +81,24 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
         var archivePage = await client.PostAsJsonAsync("/api/admin/clients/pagination/archive", new { rows = 100, first = 0 });
         Assert.Equal(HttpStatusCode.OK, archivePage.StatusCode);
         using var archiveDoc = await JsonDocument.ParseAsync(await archivePage.Content.ReadAsStreamAsync());
+        foreach (var item in archiveDoc.RootElement.GetProperty("data").EnumerateArray())
+        {
+            AssertSecretAbsent(item);
+        }
+
         Assert.Contains(
             archiveDoc.RootElement.GetProperty("data").EnumerateArray(),
             e => e.GetProperty("id").GetString() == id);
+
+        var recreateAfterArchive = await client.PostAsJsonAsync("/api/admin/clients", new
+        {
+            clientId,
+            name = "HR Portal Again",
+            redirectUris = new[] { "https://hr.example.gov/callback" },
+            requestsPerSecond = 20,
+            isEnabled = true,
+        });
+        Assert.Equal(HttpStatusCode.Conflict, recreateAfterArchive.StatusCode);
 
         var activeList = await client.GetAsync("/api/admin/clients");
         using var activeDoc = await JsonDocument.ParseAsync(await activeList.Content.ReadAsStreamAsync());
@@ -95,6 +111,13 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
 
         var getAfterRepair = await client.GetAsync($"/api/admin/clients/{id}");
         Assert.Equal(HttpStatusCode.OK, getAfterRepair.StatusCode);
+
+        var activeListAfterRepair = await client.GetAsync("/api/admin/clients");
+        Assert.Equal(HttpStatusCode.OK, activeListAfterRepair.StatusCode);
+        using var activeAfterRepairDoc = await JsonDocument.ParseAsync(await activeListAfterRepair.Content.ReadAsStreamAsync());
+        Assert.Contains(
+            activeAfterRepairDoc.RootElement.EnumerateArray(),
+            e => e.GetProperty("id").GetString() == id);
     }
 
     [Fact]
