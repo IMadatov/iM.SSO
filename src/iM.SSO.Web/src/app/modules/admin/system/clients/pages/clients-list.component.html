@@ -1,0 +1,37 @@
+@if (canRead()) {
+  <app-grid
+    [title]="'admin.system.clients.title'"
+    [columns]="columns"
+    [addButtonText]="'admin.system.clients.addNew'"
+    addButtonIcon="pi pi-plus"
+    [showAddButton]="canWrite()"
+    [templateCostumFields]="cell"
+    (onClickAdd)="onAddClick()"
+    (onRowSelect)="onRowSelect($event)"
+    [$data]="gridService"
+  >
+    <ng-template #costumTableFilter>
+      <app-table-filter
+        [config]="filterConfig"
+        [debounceTime]="500"
+        (filterChange)="onFilterChange($event)"
+        (filterReset)="onFilterReset()"
+      />
+    </ng-template>
+  </app-grid>
+
+  <ng-template #cell let-column="column" let-row="row">
+    @switch (column.field) {
+      @case ('isEnabled') {
+        <p-tag
+          [value]="(row.isEnabled ? 'admin.system.clients.enabled' : 'admin.system.clients.disabled') | transloco"
+          [severity]="row.isEnabled ? 'success' : 'danger'"
+        />
+      }
+    }
+  </ng-template>
+} @else {
+  <div class="p-6">
+    <p-message severity="warn" [text]="'admin.common.noPermission' | transloco" />
+  </div>
+}

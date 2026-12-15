@@ -21,6 +21,13 @@ export const defaultNavigation: UiNavigationItem[] = [
         type : 'basic',
         icon : 'heroicons_outline:shield-check',
         link : '/roles'
+    },
+    {
+        id   : 'clients',
+        title: 'Clients',
+        type : 'basic',
+        icon : 'heroicons_outline:key',
+        link : '/clients'
     }
 ];
 export const compactNavigation: UiNavigationItem[] = [
@@ -44,6 +51,13 @@ export const compactNavigation: UiNavigationItem[] = [
         type : 'basic',
         icon : 'heroicons_outline:shield-check',
         link : '/roles'
+    },
+    {
+        id   : 'clients',
+        title: 'Clients',
+        type : 'basic',
+        icon : 'heroicons_outline:key',
+        link : '/clients'
     }
 ];
 export const futuristicNavigation: UiNavigationItem[] = [
@@ -67,6 +81,13 @@ export const futuristicNavigation: UiNavigationItem[] = [
         type : 'basic',
         icon : 'heroicons_outline:shield-check',
         link : '/roles'
+    },
+    {
+        id   : 'clients',
+        title: 'Clients',
+        type : 'basic',
+        icon : 'heroicons_outline:key',
+        link : '/clients'
     }
 ];
 export const horizontalNavigation: UiNavigationItem[] = [
@@ -90,5 +111,12 @@ export const horizontalNavigation: UiNavigationItem[] = [
         type : 'basic',
         icon : 'heroicons_outline:shield-check',
         link : '/roles'
+    },
+    {
+        id   : 'clients',
+        title: 'Clients',
+        type : 'basic',
+        icon : 'heroicons_outline:key',
+        link : '/clients'
     }
 ];

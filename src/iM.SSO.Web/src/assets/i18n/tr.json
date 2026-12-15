@@ -273,6 +273,40 @@
                     "createdAt": "Oluşturulma",
                     "updatedAt": "Güncellenme"
                 }
+            },
+            "clients": {
+                "title": "İstemciler",
+                "addNew": "İstemci ekle",
+                "create": "İstemci oluştur",
+                "edit": "İstemciyi düzenle",
+                "search": "Ara",
+                "searchPlaceholder": "İstemci kimliği veya ad",
+                "enabled": "Etkin",
+                "disabled": "Devre dışı",
+                "formStub": "İstemci formu bir sonraki sürümde kullanılabilir olacak.",
+                "rotate": "Gizli anahtarı yenile",
+                "rotateConfirm": {
+                    "title": "İstemci gizli anahtarını yenile",
+                    "message": "Mevcut gizli anahtar hemen geçersiz olur. Yeni anahtar gösterildiğinde kopyalayın — yalnızca bir kez görüntülenir."
+                },
+                "secretModal": {
+                    "title": "İstemci gizli anahtarı",
+                    "warning": "Gizli anahtarı şimdi kopyalayın. Bir daha gösterilmeyecek.",
+                    "clientId": "İstemci kimliği",
+                    "clientSecret": "Gizli anahtar",
+                    "copy": "Gizli anahtarı kopyala",
+                    "copied": "Panoya kopyalandı"
+                },
+                "deleteTitle": "İstemciyi sil",
+                "deleteMessage": "\"{{name}}\" silinsin mi? Yeni bir istemci oluşturulana kadar bu uygulama için OAuth oturum açma durur.",
+                "fields": {
+                    "clientId": "İstemci kimliği",
+                    "name": "Ad",
+                    "redirectUris": "Yönlendirme URI'leri",
+                    "requestsPerSecond": "İstek / saniye",
+                    "isEnabled": "Durum",
+                    "createdAt": "Oluşturulma"
+                }
             }
         }
     },

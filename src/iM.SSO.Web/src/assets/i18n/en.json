@@ -273,6 +273,40 @@
                     "createdAt": "Created",
                     "updatedAt": "Updated"
                 }
+            },
+            "clients": {
+                "title": "Clients",
+                "addNew": "Add client",
+                "create": "Create client",
+                "edit": "Edit client",
+                "search": "Search",
+                "searchPlaceholder": "Client ID or name",
+                "enabled": "Enabled",
+                "disabled": "Disabled",
+                "formStub": "Client form will be available in the next release.",
+                "rotate": "Rotate secret",
+                "rotateConfirm": {
+                    "title": "Rotate client secret",
+                    "message": "The current secret stops working immediately. Copy the new secret when it is shown — it is displayed only once."
+                },
+                "secretModal": {
+                    "title": "Client secret",
+                    "warning": "Copy the secret now. It will not be shown again.",
+                    "clientId": "Client ID",
+                    "clientSecret": "Client secret",
+                    "copy": "Copy secret",
+                    "copied": "Copied to clipboard"
+                },
+                "deleteTitle": "Delete client",
+                "deleteMessage": "Delete \"{{name}}\"? OAuth sign-in for this application stops until you create a new client.",
+                "fields": {
+                    "clientId": "Client ID",
+                    "name": "Name",
+                    "redirectUris": "Redirect URIs",
+                    "requestsPerSecond": "Requests / second",
+                    "isEnabled": "Status",
+                    "createdAt": "Created"
+                }
             }
         }
     },
