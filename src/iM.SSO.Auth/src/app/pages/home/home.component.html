@@ -1,0 +1,14 @@
+<main class="page">
+  <section class="card">
+    <p class="eyebrow">iM.SSO Auth</p>
+    <h1>Signed in (mock)</h1>
+    <p class="lead">
+      Hello, <strong>{{ username() }}</strong>. This is a placeholder after mock sign-in — no API
+      session yet.
+    </p>
+    <div class="actions">
+      <a routerLink="/sign-in">Back to sign-in</a>
+      <button type="button" (click)="signOut()">Sign out</button>
+    </div>
+  </section>
+</main>

@@ -18,7 +18,7 @@ This starts:
 
 ## Admin UI (Fuse)
 
-Operator admin SPA (Angular). End-user SSO sign-in UI is a separate app later.
+Operator admin SPA (Angular).
 
 Also started by Aspire AppHost (resource **web**). Standalone:
 
@@ -32,6 +32,18 @@ npm start
 - Not wired to iM.SSO.Api yet
 - AppHost prepends nvm’s Node `bin` to `PATH` when `npm` isn’t already visible (common when launching from an IDE)
 
+## Auth UI (end-user sign-in)
+
+Lean Angular app for department SSO sign-in. Mock only — not on Aspire yet; not wired to the API.
+
+```bash
+cd src/iM.SSO.Auth
+npm start
+```
+
+- URL: http://localhost:4300
+- Mock login: any non-empty username and password → `/home`
+
 ## Solution layout
 
 ```
@@ -40,6 +52,7 @@ iM.SSO.slnx
 ├── src/iM.SSO.ServiceDefaults  # health, OTEL, resilience
 ├── src/iM.SSO.Api              # API host
 ├── src/iM.SSO.Web              # Fuse admin UI (Angular; not in .slnx)
+├── src/iM.SSO.Auth             # End-user Auth UI (Angular; not in .slnx)
 └── tests/iM.SSO.Api.Tests
 ```
 
