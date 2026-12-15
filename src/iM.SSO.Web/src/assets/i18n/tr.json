@@ -285,6 +285,12 @@
                 "disabled": "Devre dışı",
                 "formStub": "İstemci formu bir sonraki sürümde kullanılabilir olacak.",
                 "rotate": "Gizli anahtarı yenile",
+                "repair": "İstemciyi geri yükle",
+                "repaired": "İstemci geri yüklendi",
+                "repairConfirm": {
+                    "title": "İstemciyi geri yükle",
+                    "message": "\"{{name}}\" aktif istemci listesine geri yüklensin mi?"
+                },
                 "rotateConfirm": {
                     "title": "İstemci gizli anahtarını yenile",
                     "message": "Mevcut gizli anahtar hemen geçersiz olur. Yeni anahtar gösterildiğinde kopyalayın — yalnızca bir kez görüntülenir."

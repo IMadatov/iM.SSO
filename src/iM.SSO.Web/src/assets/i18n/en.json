@@ -285,6 +285,12 @@
                 "disabled": "Disabled",
                 "formStub": "Client form will be available in the next release.",
                 "rotate": "Rotate secret",
+                "repair": "Restore client",
+                "repaired": "Client restored",
+                "repairConfirm": {
+                    "title": "Restore client",
+                    "message": "Restore \"{{name}}\" to the active clients list?"
+                },
                 "rotateConfirm": {
                     "title": "Rotate client secret",
                     "message": "The current secret stops working immediately. Copy the new secret when it is shown — it is displayed only once."

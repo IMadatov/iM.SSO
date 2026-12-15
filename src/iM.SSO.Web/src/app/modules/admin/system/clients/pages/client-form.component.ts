@@ -89,6 +89,7 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
         props: {
           label: 'admin.system.clients.fields.redirectUris',
           rows: 4,
+          required: !this.isEditMode && !readOnly,
           disabled: readOnly,
           translate: true,
         },
@@ -99,7 +100,7 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
         props: {
           label: 'admin.system.clients.fields.requestsPerSecond',
           required: true,
-          min: 0,
+          min: 1,
           disabled: readOnly,
           translate: true,
         },
@@ -117,6 +118,12 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
   }
 
   override onSubmit(): void {
+    if (!this.isEditMode && !splitRedirectUris(this.model.redirectUrisText).length) {
+      const control = this.form.get('redirectUrisText')
+      control?.setErrors({ required: true })
+      control?.markAsTouched()
+    }
+
     if (this.form.invalid) {
       this.form.markAllAsTouched()
       return
@@ -150,6 +157,51 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
         setTimeout(() => this.loadingService.hide())
         this.feedback.httpError(error)
       },
+    })
+  }
+
+  protected onRepair(): void {
+    if (!this.id || !this.isArchiveView || !this.canWrite) return
+
+    const confirmation = this.confirmationService.open({
+      title: this.transloco.translate('admin.system.clients.repairConfirm.title'),
+      message: this.transloco.translate('admin.system.clients.repairConfirm.message', {
+        name: this.model.name ?? this.model.clientId ?? '',
+      }),
+      icon: {
+        show: true,
+        name: 'heroicons_outline:exclamation-triangle',
+        color: 'warn',
+      },
+      actions: {
+        confirm: {
+          show: true,
+          label: this.transloco.translate('admin.system.clients.repair'),
+          color: 'primary',
+        },
+        cancel: {
+          show: true,
+          label: this.transloco.translate('admin.common.cancel'),
+        },
+      },
+      dismissible: true,
+    })
+
+    confirmation.onClose.subscribe((result) => {
+      if (result !== 'confirmed' || !this.id) return
+
+      setTimeout(() => this.loadingService.show())
+      this.clients.repairClient(this.id).subscribe({
+        next: () => {
+          setTimeout(() => this.loadingService.hide())
+          this.feedback.success('admin.system.clients.repaired')
+          this.dialogRef?.close(true)
+        },
+        error: (error: unknown) => {
+          setTimeout(() => this.loadingService.hide())
+          this.feedback.httpError(error)
+        },
+      })
     })
   }
 
@@ -207,10 +259,7 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
   protected update(id: string, data: Partial<ClientFormModel>): Observable<ClientFormModel> {
     const body = this.toUpdateRequest(data)
     return this.clients.updateClient(id, body).pipe(
-      tap({
-        next: () => this.feedback.success('admin.common.saved'),
-        error: (error: unknown) => this.feedback.httpError(error),
-      }),
+      tap(() => this.feedback.success('admin.common.saved')),
       map((response) => this.fromResponse(response)),
     )
   }
@@ -255,7 +304,7 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
       clientId: data.clientId!,
       name: data.name!,
       redirectUris: splitRedirectUris(data.redirectUrisText),
-      requestsPerSecond: data.requestsPerSecond ?? 0,
+      requestsPerSecond: data.requestsPerSecond ?? 1,
       isEnabled: data.isEnabled ?? true,
     }
   }

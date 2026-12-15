@@ -24,7 +24,15 @@
         (submit)="onSubmit()"
       />
     } @else {
-      <div class="mt-6 flex justify-end border-t pt-4">
+      <div class="mt-6 flex justify-end gap-2 border-t pt-4">
+        @if (isArchiveView && canWrite) {
+          <p-button
+            type="button"
+            icon="pi pi-replay"
+            [label]="'admin.system.clients.repair' | transloco"
+            (onClick)="onRepair()"
+          />
+        }
         <p-button
           [label]="'admin.common.close' | transloco"
           severity="secondary"
