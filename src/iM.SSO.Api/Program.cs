@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text;
+using iM.SSO.Api.Common.Caching;
 using iM.SSO.Api.Common.Extensions;
 using iM.SSO.Api.Common.Identity;
 using iM.SSO.Api.Common.Persistence;
@@ -9,6 +10,7 @@ using iM.SSO.Api.Common.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 
@@ -41,6 +43,17 @@ builder.Services.AddSingleton<AuditSaveChangesInterceptor>();
 builder.Services.AddSingleton<IDbContextOptionsConfiguration<AppDbContext>, AuditInterceptorDbContextConfiguration>();
 
 builder.AddNpgsqlDbContext<AppDbContext>("sso-db");
+
+builder.AddRedisDistributedCache("redis");
+builder.Services.AddHybridCache(options =>
+{
+    options.DefaultEntryOptions = new HybridCacheEntryOptions
+    {
+        Expiration = TimeSpan.FromMinutes(5),
+        LocalCacheExpiration = TimeSpan.FromMinutes(2),
+    };
+});
+builder.Services.AddSingleton<ICacheManager, CacheManager>();
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();

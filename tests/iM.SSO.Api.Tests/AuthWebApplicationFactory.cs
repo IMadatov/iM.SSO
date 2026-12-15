@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -26,6 +27,13 @@ public sealed class AuthWebApplicationFactory : WebApplicationFactory<Program>
                 services.Remove(descriptor);
             }
 
+            foreach (var descriptor in services.Where(IsRedisCacheRegistration).ToList())
+            {
+                services.Remove(descriptor);
+            }
+
+            services.AddDistributedMemoryCache();
+
             services.AddHttpContextAccessor();
             services.TryAddSingleton(TimeProvider.System);
             services.TryAddSingleton<AuditSaveChangesInterceptor>();
@@ -43,4 +51,17 @@ public sealed class AuthWebApplicationFactory : WebApplicationFactory<Program>
             && d.ServiceType.GetGenericTypeDefinition() == typeof(DbContextOptions<>))
         || d.ServiceType.FullName?.Contains("EntityFrameworkCore", StringComparison.Ordinal) == true
            && d.ServiceType.FullName.Contains("AppDbContext", StringComparison.Ordinal);
+
+    private static bool IsRedisCacheRegistration(ServiceDescriptor d)
+    {
+        if (d.ServiceType == typeof(IDistributedCache))
+        {
+            return true;
+        }
+
+        var fullName = d.ServiceType.FullName ?? string.Empty;
+        return fullName.Contains("StackExchange.Redis", StringComparison.Ordinal)
+               || fullName.Contains("Redis", StringComparison.Ordinal)
+                  && fullName.Contains("Aspire", StringComparison.Ordinal);
+    }
 }

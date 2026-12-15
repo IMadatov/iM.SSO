@@ -12,9 +12,12 @@ This starts:
 
 - **api** — `iM.SSO.Api`
 - **web** — Fuse admin UI (`src/iM.SSO.Web`)
-- **postgres** / **sso-db** — database for later EF features
+- **postgres** / **sso-db** — database
+- **redis** — HybridCache L2 (`IDistributedCache`); use `ICacheManager` for keys `iM.SSO:{env}:{module}:{entity}:{id}` and tag invalidation
 - **pgAdmin** — optional DB UI
 - Aspire dashboard — local logs, traces, endpoints
+
+Supported local run for the API is via AppHost (Postgres + Redis connection strings are injected by Aspire).
 
 ## Admin UI (Fuse)
 

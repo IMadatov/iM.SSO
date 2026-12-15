@@ -8,10 +8,14 @@ var postgres = builder.AddPostgres("postgres")
     .WithPgAdmin()
     .AddDatabase("sso-db");
 
+var redis = builder.AddRedis("redis");
+
 // Pin http to launchSettings port so the Angular `apiUrl` (localhost:5241) stays valid under Aspire.
 var api = builder.AddDotnetProject("api", "../iM.SSO.Api/iM.SSO.Api.csproj")
     .WithReference(postgres)
     .WaitFor(postgres)
+    .WithReference(redis)
+    .WaitFor(redis)
     .WithHttpEndpoint(port: 5241, name: "http")
     .WithExternalHttpEndpoints();
 
