@@ -5,7 +5,7 @@ import { FormlyModule, FormlyFieldConfig } from '@ngx-formly/core'
 import { ButtonModule } from 'primeng/button'
 import { TranslocoPipe } from '@jsverse/transloco'
 import { ITableFilterConfig, convertToFormlyFields } from './table-filter.model'
-import { debounceTime } from 'rxjs/operators'
+import { debounceTime, filter, skip } from 'rxjs/operators'
 
 @Component({
   selector: 'app-table-filter',
@@ -49,11 +49,16 @@ export class TableFilterComponent implements OnInit {
   }
 
   private setupFormValueChanges(): void {
-    this.form.valueChanges.pipe(debounceTime(this.debounceTime())).subscribe((values) => {
-      // Remove null, undefined, empty string values
-      const cleanedValues = this.cleanFilterValues(values)
-      this.filterChange.emit(cleanedValues)
-    })
+    // skip(1): Formly emits once while wiring fields — that must not reload the grid on page open.
+    this.form.valueChanges
+      .pipe(
+        skip(1),
+        debounceTime(this.debounceTime()),
+        filter((values) => Object.keys(this.cleanFilterValues(values)).length > 0 || this.form.dirty),
+      )
+      .subscribe((values) => {
+        this.filterChange.emit(this.cleanFilterValues(values))
+      })
   }
 
   private cleanFilterValues(values: Record<string, unknown>): Record<string, unknown> {

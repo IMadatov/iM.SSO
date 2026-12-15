@@ -25,6 +25,7 @@ import { concat, map, mergeMap, Observable, throwError, timer } from 'rxjs'
 
 const LATENCY_MS = 300
 const EMAIL = 'admin@example.com'
+/** Only used when `environment.devMock` is true. Real API seed password is `Qwerty123$`. */
 const PASSWORD = 'admin'
 const ACCESS_TOKEN_TTL_S = 60 * 60
 const SESSIONS_KEY = 'dev-mock:sessions'

@@ -170,7 +170,6 @@
               'admin.grid.total' | transloco: { count: $data().totalRecords() }
             }}"
             (onLazyLoad)="onPageChange($event)"
-            (onSort)="onSort($event)"
             [sortField]="sortField"
             [sortOrder]="sortOrder"
             styleClass="p-datatable-gridlines"

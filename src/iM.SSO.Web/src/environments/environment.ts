@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  apiUrl: 'http://localhost:3000/api',
+  apiUrl: '/api',
   /** Serve sign-in, user and navigation from an in-app mock instead of the backend. */
   devMock: false,
   /** File uploads: 'multipart' (one POST) or 'tus' (resumable, needs the upload-tus add-on). */
@@ -15,6 +15,6 @@ export const environment = {
     /** Online/away/busy status in the user menu (needs backend support). */
     userStatus: false,
     /** Header bell: GET /admin/me/notifications. Turn off if the backend has no admin notifications. */
-    notifications: true,
+    notifications: false,
   },
 }

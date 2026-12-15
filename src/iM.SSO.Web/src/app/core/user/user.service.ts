@@ -1,15 +1,12 @@
-import { HttpClient } from '@angular/common/http'
 import { inject, Injectable, signal } from '@angular/core'
-import { joinApiUrl } from 'app/core/http/api-url'
-import { DITokens } from 'app/core/utils/di-tokens'
+import { MeResponse, OperatorAuthService } from 'app/api'
 import { Observable, tap } from 'rxjs'
 import { User } from './user.types'
 
 /** Holds the signed-in user. Filled by `AuthService` on sign-in and session restore. */
 @Injectable({ providedIn: 'root' })
 export class UserService {
-  private readonly http = inject(HttpClient)
-  private readonly apiUrl = inject(DITokens.API_BASE_URL)
+  private readonly api = inject(OperatorAuthService)
   private readonly state = signal<User | null>(null)
 
   /** The current user, or `null` when signed out. */
@@ -25,17 +22,29 @@ export class UserService {
 
   /** `GET auth/me`, then stores the result. */
   load(): Observable<User> {
-    return this.http.get<User>(joinApiUrl(this.apiUrl, 'auth/me')).pipe(tap((user) => this.set(user)))
+    return this.api.me().pipe(tap((me) => this.set(toUser(me))))
   }
 
-  /** `PATCH auth/me`, then stores the user from the response. */
-  update(patch: Partial<Omit<User, 'id' | 'permissions'>>): Observable<User> {
-    return this.http.patch<User>(joinApiUrl(this.apiUrl, 'auth/me'), patch).pipe(tap((user) => this.set(user)))
+  /**
+   * Profile updates are not exposed by the operator API yet.
+   * Kept for Fuse UI hooks; throws until a PATCH endpoint exists.
+   */
+  update(_patch: Partial<Omit<User, 'id' | 'permissions'>>): Observable<User> {
+    throw new Error('PATCH auth/me is not implemented on the operator API')
   }
 
   /** True when the user has `permission` or the wildcard `'*'`. */
   hasPermission(permission: string): boolean {
     const permissions = this.state()?.permissions ?? []
     return permissions.includes('*') || permissions.includes(permission)
+  }
+}
+
+function toUser(me: MeResponse): User {
+  return {
+    id: me.id,
+    email: me.email,
+    name: me.name,
+    permissions: me.permissions ?? [],
   }
 }

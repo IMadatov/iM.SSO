@@ -2,19 +2,23 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { ReactiveFormsModule } from '@angular/forms'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { FormlyModule } from '@ngx-formly/core'
+import {
+  AdminCreateRequest,
+  AdminOperatorsService,
+  AdminResponse,
+  AdminRolesService,
+  AdminUpdateRequest,
+} from 'app/api'
 import { UserService } from 'app/core/user/user.service'
 import { BaseFormComponent } from 'app/shared/abstracts'
 import { FormActionButtonsComponent } from 'app/shared/components/form-action-buttons/form-action-buttons.component'
 import { AdminFeedbackService } from 'app/shared/services/admin-feedback.service'
 import { ButtonModule } from 'primeng/button'
 import { map, Observable, of, shareReplay, tap } from 'rxjs'
-import { RoleService } from '../../roles/common/role.service'
-import { AdminService } from '../common/admin.service'
-import { IAdmin } from '../common/admin.model'
 import { AdminSecurityComponent } from './admin-security.component'
 
 /** The create form has a password; the edit form has none (use the security section for that). */
-type AdminFormModel = IAdmin & { password?: string }
+type AdminFormModel = AdminResponse & { password?: string }
 
 @Component({
   selector: 'app-admin-form',
@@ -30,8 +34,8 @@ type AdminFormModel = IAdmin & { password?: string }
   templateUrl: './admin-form.component.html',
 })
 export class AdminFormComponent extends BaseFormComponent<AdminFormModel> {
-  private readonly adminService = inject(AdminService)
-  private readonly roleService = inject(RoleService)
+  private readonly admins = inject(AdminOperatorsService)
+  private readonly roles = inject(AdminRolesService)
   private readonly users = inject(UserService)
   private readonly transloco = inject(TranslocoService)
   private readonly feedback = inject(AdminFeedbackService)
@@ -41,7 +45,7 @@ export class AdminFormComponent extends BaseFormComponent<AdminFormModel> {
   /** Role select options; empty without `role.read`. Loaded once, on the first form build. */
   private readonly roleOptions$: Observable<{ label: string; value: string }[]> = (
     this.users.hasPermission('role.read')
-      ? this.roleService.getAll().pipe(map((roles) => roles.map((role) => ({ label: role.name, value: role.id }))))
+      ? this.roles.listRoles().pipe(map((list) => list.map((role) => ({ label: role.name, value: role.id }))))
       : of([])
   ).pipe(shareReplay(1))
 
@@ -82,8 +86,8 @@ export class AdminFormComponent extends BaseFormComponent<AdminFormModel> {
             },
           ]),
       {
-        key: 'roleId',
-        type: 'select',
+        key: 'roleIds',
+        type: 'multiselect',
         props: {
           label: 'admin.system.admins.fields.role',
           options: this.roleOptions$,
@@ -96,25 +100,40 @@ export class AdminFormComponent extends BaseFormComponent<AdminFormModel> {
   }
 
   protected getById(id: string, isArchiveView: boolean): Observable<AdminFormModel> {
-    return this.adminService.getById(id, isArchiveView)
+    return isArchiveView ? this.admins.getArchivedAdmin(id) : this.admins.getAdmin(id)
   }
 
   protected create(data: Partial<AdminFormModel>): Observable<AdminFormModel> {
-    return this.adminService.create(data).pipe(this.notify('admin.common.saved'))
+    const body: AdminCreateRequest = {
+      email: data.email!,
+      name: data.name!,
+      password: data.password!,
+      roleIds: data.roleIds ?? [],
+    }
+    return this.admins.createAdmin(body).pipe(this.notify('admin.common.saved'))
   }
 
   protected update(id: string, data: Partial<AdminFormModel>): Observable<AdminFormModel> {
-    // The model also holds read-only fields (id, isBlocked); the backend accepts only these three.
-    const { email, name, roleId } = data
-    return this.adminService.update(id, { email, name, roleId }).pipe(this.notify('admin.common.saved'))
+    const body: AdminUpdateRequest = {
+      email: data.email!,
+      name: data.name!,
+      roleIds: data.roleIds ?? [],
+    }
+    return this.admins.updateAdmin(id, body).pipe(this.notify('admin.common.saved'))
   }
 
   protected delete(id: string): Observable<AdminFormModel> {
-    return this.adminService.delete(id).pipe(this.notify('admin.common.deleted'))
+    return this.admins.deleteAdmin(id).pipe(this.notify('admin.common.deleted'))
   }
 
   protected mapToModel(data: AdminFormModel): Partial<AdminFormModel> {
-    return { id: data.id, email: data.email, name: data.name, roleId: data.roleId, isBlocked: data.isBlocked }
+    return {
+      id: data.id,
+      email: data.email,
+      name: data.name,
+      roleIds: data.roleIds ?? [],
+      isBlocked: data.isBlocked,
+    }
   }
 
   protected getDeleteTitle(): string {

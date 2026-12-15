@@ -7,12 +7,17 @@ export interface SignInCredentials {
   rememberMe: boolean
 }
 
-/** Body of `sign-in`, `refresh` and `sign-in-with-token`. `expiresIn` is in seconds. */
+/**
+ * Body of `sign-in`, `refresh` and `sign-in-with-token`.
+ * Tokens only — profile comes from `GET auth/me`.
+ * `expiresIn` is in seconds.
+ */
 export interface AuthResponse {
   accessToken: string
   refreshToken: string
   expiresIn: number
-  user: User
+  /** Optional; real API omits this. Kept for older clients / mock. */
+  user?: User
 }
 
 /** Standard error body of the backend for every non-2xx response. */

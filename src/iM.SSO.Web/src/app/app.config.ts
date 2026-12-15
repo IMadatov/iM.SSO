@@ -30,6 +30,7 @@ import { withFormlyPrimeNG } from '@ngx-formly/primeng'
 import { registerTranslateExtension } from './shared/ngx-formly/translate.extension'
 import { TypeAutocomplete } from './shared/ngx-formly/type-autocomplete'
 import { TypeDatepicker } from './shared/ngx-formly/type-datepicker'
+import { TypeInput } from './shared/ngx-formly/type-input'
 import { TypeInputMask } from './shared/ngx-formly/type-input-mask'
 import { TypeInputNumber } from './shared/ngx-formly/type-input-number'
 import { TypeJson } from './shared/ngx-formly/type-json'
@@ -67,6 +68,14 @@ export const appConfig: ApplicationConfig = {
     provideAnimationsAsync(),
     providePrimeNG({
       ripple: true,
+      // Default overlay (1000) is below modal/dialog (1100), so dropdowns open under DynamicDialog.
+      overlayAppendTo: 'body',
+      zIndex: {
+        modal: 1100,
+        overlay: 1200,
+        menu: 1200,
+        tooltip: 1300,
+      },
       theme: {
         preset: UiPrimePreset,
         options: {
@@ -82,6 +91,11 @@ export const appConfig: ApplicationConfig = {
       ...withFormlyPrimeNG(),
       {
         types: [
+          {
+            name: 'input',
+            component: TypeInput,
+            wrappers: ['form-field'],
+          },
           {
             name: 'textarea',
             component: TypeTextArea,

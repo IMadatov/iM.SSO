@@ -1,2 +1,7 @@
 // App-wide styles. Loaded after the UI kit styles (`src/@ui/styles/ui.scss`) and before the Tailwind
 // utilities, so rules here override the kit and utilities still override both.
+
+// Formly + PrimeNG: restore vertical gap between stacked fields (PrimeNG v4+ dropped .p-field margin).
+formly-form .p-field {
+  margin-bottom: 1rem;
+}

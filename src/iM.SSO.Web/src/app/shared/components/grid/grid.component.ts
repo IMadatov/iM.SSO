@@ -1,5 +1,4 @@
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   OnChanges,
@@ -37,12 +36,6 @@ import { SelectModule } from 'primeng/select'
 import { PaginatorModule } from 'primeng/paginator'
 import { SkeletonModule } from 'primeng/skeleton'
 import { SelectButtonChangeEvent, SelectButtonModule } from 'primeng/selectbutton'
-
-/** Payload emitted by p-table (onSort) in single sort mode. */
-interface TableSortEvent {
-  field?: string
-  order?: number
-}
 
 @Component({
   selector: 'app-grid',
@@ -102,7 +95,7 @@ interface TableSortEvent {
     }
   `,
 })
-export class GridComponent<T> implements AfterViewInit, OnChanges, OnDestroy {
+export class GridComponent<T> implements OnChanges, OnDestroy {
   readonly titleTemplate = input<TemplateRef<unknown>>()
   readonly templateFilters = input<TemplateRef<unknown>>()
   readonly templateCostumFields = input<TemplateRef<unknown>>()
@@ -150,34 +143,31 @@ export class GridComponent<T> implements AfterViewInit, OnChanges, OnDestroy {
     }
   }
 
-  ngAfterViewInit(): void {
-    const data = this.$data()
-    data.onLoadPage({
-      pageIndex: data.pageEvent.pageIndex,
-      pageSize: data.pageEvent.pageSize,
-      length: data.totalRecords(),
-    })
-  }
-
+  /**
+   * Single entry for list data: PrimeNG fires `onLazyLoad` on init, page, and sort.
+   * Do not also call `onLoadPage` from AfterViewInit / onSort — that duplicated every open.
+   */
   onPageChange(event: TableLazyLoadEvent): void {
     // PrimeNG onLazyLoad event.first ni beradi (offset), event.page emas
     // first = pageIndex * pageSize
-    const pageIndex = Math.floor(event.first / event.rows)
+    const rows = event.rows ?? this.$data().pageEvent.pageSize
+    const first = event.first ?? 0
+    const pageIndex = rows > 0 ? Math.floor(first / rows) : 0
+
+    if (typeof event.sortField === 'string') {
+      this.sortField = event.sortField
+    }
+    if (event.sortOrder !== undefined && event.sortOrder !== null) {
+      this.sortOrder = event.sortOrder
+    }
 
     this.$data().onLoadPage({
-      pageIndex: pageIndex,
-      pageSize: event.rows,
+      pageIndex,
+      pageSize: rows,
       length: this.$data().totalRecords(),
       // Grid uses single sort mode, so sortField is never a string[] here
       sortField: event.sortField as string | undefined,
       sortOrder: event.sortOrder,
-    })
-  }
-
-  onSort(event: TableSortEvent): void {
-    this.$data().onLoadPage({
-      sortField: event.field,
-      sortOrder: event.order,
     })
   }
 

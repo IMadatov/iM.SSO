@@ -22,8 +22,8 @@
 
   <ng-template #cell let-column="column" let-row="row">
     @switch (column.field) {
-      @case ('role.name') {
-        <span>{{ row.role?.name ?? '-' }}</span>
+      @case ('roles') {
+        <span>{{ roleNames(row) }}</span>
       }
       @case ('isBlocked') {
         <p-tag

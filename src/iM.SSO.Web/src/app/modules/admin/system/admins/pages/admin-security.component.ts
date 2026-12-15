@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core'
 import { TranslocoPipe } from '@jsverse/transloco'
+import { AdminOperatorsService, SessionResponse } from 'app/api'
 import { UserService } from 'app/core/user/user.service'
-import { ISession } from 'app/shared/models/session.model'
 import { SessionsPanelComponent } from 'app/shared/components/sessions-panel/sessions-panel.component'
 import { AdminFeedbackService } from 'app/shared/services/admin-feedback.service'
 import { ButtonModule } from 'primeng/button'
 import { InputTextModule } from 'primeng/inputtext'
-import { AdminService } from '../common/admin.service'
 
 const PASSWORD_MIN = 8
 const PASSWORD_MAX = 200
@@ -19,7 +18,7 @@ const PASSWORD_MAX = 200
   templateUrl: './admin-security.component.html',
 })
 export class AdminSecurityComponent {
-  private readonly adminService = inject(AdminService)
+  private readonly admins = inject(AdminOperatorsService)
   private readonly feedback = inject(AdminFeedbackService)
   private readonly users = inject(UserService)
 
@@ -30,7 +29,7 @@ export class AdminSecurityComponent {
 
   protected readonly canRead = computed(() => this.users.hasPermission('admin.read'))
   protected readonly canWrite = computed(() => this.users.hasPermission('admin.write'))
-  protected readonly sessions = signal<ISession[]>([])
+  protected readonly sessions = signal<SessionResponse[]>([])
   protected readonly loading = signal(false)
   protected readonly password = signal('')
   protected readonly passwordValid = computed(
@@ -52,7 +51,7 @@ export class AdminSecurityComponent {
     const block = !this.isBlocked()
     const prefix = block ? 'admin.system.admins.blockConfirm' : 'admin.system.admins.unblockConfirm'
     this.feedback.confirm(`${prefix}.title`, `${prefix}.message`).subscribe(() => {
-      this.adminService.setBlocked(this.adminId(), block).subscribe({
+      this.admins.setAdminBlocked(this.adminId(), { isBlocked: block }).subscribe({
         next: () => {
           this.feedback.success(block ? 'admin.system.admins.blockedDone' : 'admin.system.admins.unblockedDone')
           this.blockedChange.emit(block)
@@ -64,7 +63,7 @@ export class AdminSecurityComponent {
 
   protected savePassword(): void {
     if (!this.passwordValid()) return
-    this.adminService.setPassword(this.adminId(), this.password()).subscribe({
+    this.admins.setAdminPassword(this.adminId(), { password: this.password() }).subscribe({
       next: () => {
         this.password.set('')
         this.feedback.success('admin.system.admins.passwordChanged')
@@ -74,8 +73,8 @@ export class AdminSecurityComponent {
     })
   }
 
-  protected revoke(session: ISession): void {
-    this.adminService.revokeSession(this.adminId(), session.id).subscribe({
+  protected revoke(session: SessionResponse): void {
+    this.admins.revokeAdminSession(this.adminId(), session.id).subscribe({
       next: () => {
         this.feedback.success('admin.sessions.revoked')
         this.loadSessions(this.adminId())
@@ -86,9 +85,9 @@ export class AdminSecurityComponent {
 
   protected revokeAll(): void {
     this.feedback.confirm('admin.sessions.revokeAllConfirm.title', 'admin.sessions.revokeAllConfirm.message').subscribe(() => {
-      this.adminService.revokeSessions(this.adminId()).subscribe({
+      this.admins.revokeAdminSessions(this.adminId()).subscribe({
         next: ({ revoked }) => {
-          this.feedback.success('admin.sessions.revokedCount', { count: revoked })
+          this.feedback.success('admin.sessions.revokedCount', { count: Number(revoked) })
           this.loadSessions(this.adminId())
         },
         error: (error: unknown) => this.feedback.httpError(error),
@@ -98,7 +97,7 @@ export class AdminSecurityComponent {
 
   private loadSessions(id: string): void {
     this.loading.set(true)
-    this.adminService.sessions(id).subscribe({
+    this.admins.listAdminSessions(id).subscribe({
       next: (sessions) => {
         this.sessions.set(sessions)
         this.loading.set(false)

@@ -2,14 +2,13 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { ReactiveFormsModule } from '@angular/forms'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { FormlyModule } from '@ngx-formly/core'
+import { AdminRolesService, PermissionGroup, RoleResponse, RoleWriteRequest } from 'app/api'
 import { UserService } from 'app/core/user/user.service'
 import { BaseFormComponent } from 'app/shared/abstracts'
 import { FormActionButtonsComponent } from 'app/shared/components/form-action-buttons/form-action-buttons.component'
 import { AdminFeedbackService } from 'app/shared/services/admin-feedback.service'
 import { ButtonModule } from 'primeng/button'
 import { Observable, tap } from 'rxjs'
-import { IPermissionGroup, IRole } from '../common/role.model'
-import { RoleService } from '../common/role.service'
 import { PermissionPickerComponent } from './permission-picker.component'
 
 @Component({
@@ -25,18 +24,18 @@ import { PermissionPickerComponent } from './permission-picker.component'
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './role-form.component.html',
 })
-export class RoleFormComponent extends BaseFormComponent<IRole> {
-  private readonly roleService = inject(RoleService)
+export class RoleFormComponent extends BaseFormComponent<RoleResponse> {
+  private readonly roles = inject(AdminRolesService)
   private readonly users = inject(UserService)
   private readonly transloco = inject(TranslocoService)
   private readonly feedback = inject(AdminFeedbackService)
 
   protected readonly canWrite = this.users.hasPermission('role.write')
-  protected readonly catalog = signal<IPermissionGroup[]>([])
+  protected readonly catalog = signal<PermissionGroup[]>([])
 
   override ngOnInit(): void {
     super.ngOnInit()
-    this.roleService.permissions().subscribe({
+    this.roles.listPermissionCatalog().subscribe({
       next: (groups) => this.catalog.set(groups),
       error: (error: unknown) => this.feedback.httpError(error),
     })
@@ -63,27 +62,25 @@ export class RoleFormComponent extends BaseFormComponent<IRole> {
     this.cdr.markForCheck()
   }
 
-  protected getById(id: string, isArchiveView: boolean): Observable<IRole> {
-    return this.roleService.getById(id, isArchiveView)
+  protected getById(id: string, isArchiveView: boolean): Observable<RoleResponse> {
+    return isArchiveView ? this.roles.getArchivedRole(id) : this.roles.getRole(id)
   }
 
-  protected create(data: Partial<IRole>): Observable<IRole> {
-    return this.roleService
-      .create({ name: data.name, permissions: data.permissions ?? [] })
-      .pipe(this.notify('admin.common.saved'))
+  protected create(data: Partial<RoleResponse>): Observable<RoleResponse> {
+    const body: RoleWriteRequest = { name: data.name!, permissions: data.permissions ?? [] }
+    return this.roles.createRole(body).pipe(this.notify('admin.common.saved'))
   }
 
-  protected update(id: string, data: Partial<IRole>): Observable<IRole> {
-    return this.roleService
-      .update(id, { name: data.name, permissions: data.permissions ?? [] })
-      .pipe(this.notify('admin.common.saved'))
+  protected update(id: string, data: Partial<RoleResponse>): Observable<RoleResponse> {
+    const body: RoleWriteRequest = { name: data.name!, permissions: data.permissions ?? [] }
+    return this.roles.updateRole(id, body).pipe(this.notify('admin.common.saved'))
   }
 
-  protected delete(id: string): Observable<IRole> {
-    return this.roleService.delete(id).pipe(this.notify('admin.common.deleted'))
+  protected delete(id: string): Observable<RoleResponse> {
+    return this.roles.deleteRole(id).pipe(this.notify('admin.common.deleted'))
   }
 
-  protected mapToModel(data: IRole): Partial<IRole> {
+  protected mapToModel(data: RoleResponse): Partial<RoleResponse> {
     return { name: data.name, permissions: data.permissions ?? [] }
   }
 
@@ -96,7 +93,7 @@ export class RoleFormComponent extends BaseFormComponent<IRole> {
   }
 
   private notify(successKey: string) {
-    return tap<IRole>({
+    return tap<RoleResponse>({
       next: () => this.feedback.success(successKey),
       error: (error: unknown) => this.feedback.httpError(error),
     })

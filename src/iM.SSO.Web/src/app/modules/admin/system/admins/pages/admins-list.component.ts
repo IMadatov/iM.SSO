@@ -8,8 +8,8 @@ import { ButtonModule } from 'primeng/button'
 import { DialogService } from 'primeng/dynamicdialog'
 import { MessageModule } from 'primeng/message'
 import { TagModule } from 'primeng/tag'
+import { AdminResponse } from 'app/api'
 import { AdminGridService } from '../common/admin-grid.service'
-import { IAdmin } from '../common/admin.model'
 import { AdminFormComponent } from './admin-form.component'
 
 /** Admin accounts: list, search, create/edit dialog. Needs `admin.read`; changes need `admin.write`. */
@@ -20,7 +20,7 @@ import { AdminFormComponent } from './admin-form.component'
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admins-list.component.html',
 })
-export class AdminsListComponent extends BaseTableComponent<IAdmin> {
+export class AdminsListComponent extends BaseTableComponent<AdminResponse> {
   private readonly users = inject(UserService)
   private readonly transloco = inject(TranslocoService)
 
@@ -57,13 +57,18 @@ export class AdminsListComponent extends BaseTableComponent<IAdmin> {
   columns: IColumn[] = [
     { field: 'email', header: 'admin.system.admins.fields.email' },
     { field: 'name', header: 'admin.system.admins.fields.name' },
-    { field: 'role.name', header: 'admin.system.admins.fields.role', template: 'custom' },
+    { field: 'roles', header: 'admin.system.admins.fields.role', template: 'custom' },
     { field: 'isBlocked', header: 'admin.system.admins.fields.isBlocked', template: 'custom' },
     { field: 'lastLoginAt', header: 'admin.system.admins.fields.lastLoginAt', template: 'date' },
     { field: 'createdAt', header: 'admin.system.admins.fields.createdAt', template: 'date' },
   ]
 
-  protected getItemId(item: IAdmin): string | undefined {
+  protected roleNames(row: AdminResponse): string {
+    const names = row.roles?.map((role) => role.name).filter(Boolean) ?? []
+    return names.length > 0 ? names.join(', ') : '-'
+  }
+
+  protected getItemId(item: AdminResponse): string | undefined {
     return item.id
   }
 

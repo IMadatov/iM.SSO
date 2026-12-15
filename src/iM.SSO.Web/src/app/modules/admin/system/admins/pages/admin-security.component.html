@@ -21,11 +21,11 @@
         <label for="admin-new-password" class="text-sm font-medium">
           {{ 'admin.system.admins.newPassword' | transloco }}
         </label>
-        <div class="flex gap-2">
+        <div class="flex items-center justify-between gap-3">
           <input
             id="admin-new-password"
             pInputText
-            class="flex-auto"
+            class="min-w-0 flex-1"
             type="password"
             autocomplete="new-password"
             [value]="password()"
@@ -33,6 +33,7 @@
             (input)="onPasswordInput($event)"
           />
           <p-button
+            class="shrink-0"
             [label]="'admin.system.admins.setPassword' | transloco"
             [disabled]="!passwordValid()"
             type="button"

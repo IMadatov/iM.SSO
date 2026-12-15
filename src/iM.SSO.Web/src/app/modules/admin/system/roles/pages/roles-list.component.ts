@@ -8,8 +8,8 @@ import { ButtonModule } from 'primeng/button'
 import { DialogService } from 'primeng/dynamicdialog'
 import { MessageModule } from 'primeng/message'
 import { TagModule } from 'primeng/tag'
+import { RoleResponse } from 'app/api'
 import { RoleGridService } from '../common/role-grid.service'
-import { IRole } from '../common/role.model'
 import { RoleFormComponent } from './role-form.component'
 
 /** Roles: list, search, create/edit dialog with the permission picker. Needs `role.read`; changes need `role.write`. */
@@ -20,7 +20,7 @@ import { RoleFormComponent } from './role-form.component'
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './roles-list.component.html',
 })
-export class RolesListComponent extends BaseTableComponent<IRole> {
+export class RolesListComponent extends BaseTableComponent<RoleResponse> {
   private readonly users = inject(UserService)
   private readonly transloco = inject(TranslocoService)
 
@@ -51,7 +51,7 @@ export class RolesListComponent extends BaseTableComponent<IRole> {
     { field: 'updatedAt', header: 'admin.system.roles.fields.updatedAt', template: 'date' },
   ]
 
-  protected getItemId(item: IRole): string | undefined {
+  protected getItemId(item: RoleResponse): string | undefined {
     return item.id
   }
 

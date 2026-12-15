@@ -1,8 +1,9 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:3000/api',
-  /** Serve sign-in, user and navigation from an in-app mock instead of the backend. */
-  devMock: true,
+  /** Local API (`launchSettings` http). Override if your Aspire API port differs. */
+  apiUrl: 'http://localhost:5241/api',
+  /** In-app fake backend. Off = real operator login against `apiUrl`. */
+  devMock: false,
   /** File uploads: 'multipart' (one POST) or 'tus' (resumable, needs the upload-tus add-on). */
   upload: 'multipart' as 'multipart' | 'tus',
   /** tus endpoint; empty means `<apiUrl>/files/tus`. For the tusd engine use its URL, e.g. http://localhost:8080/files/. */
@@ -14,7 +15,7 @@ export const environment = {
     navigation: 'static' as 'static' | 'backend',
     /** Online/away/busy status in the user menu (needs backend support). */
     userStatus: false,
-    /** Header bell: GET /admin/me/notifications. Turn off if the backend has no admin notifications. */
-    notifications: true,
+    /** Header bell: GET /admin/me/notifications. Off until the API exposes it. */
+    notifications: false,
   },
 }
