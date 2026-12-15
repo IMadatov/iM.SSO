@@ -2,47 +2,242 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { ReactiveFormsModule } from '@angular/forms'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { FormlyModule } from '@ngx-formly/core'
-import { ClientResponse } from 'app/api'
+import {
+  AdminClientsService,
+  ClientCreateRequest,
+  ClientResponse,
+  ClientSecretResponse,
+  ClientUpdateRequest,
+} from 'app/api'
 import { UserService } from 'app/core/user/user.service'
 import { BaseFormComponent } from 'app/shared/abstracts'
+import { FormActionButtonsComponent } from 'app/shared/components/form-action-buttons/form-action-buttons.component'
+import { AdminFeedbackService } from 'app/shared/services/admin-feedback.service'
 import { ButtonModule } from 'primeng/button'
-import { EMPTY, Observable } from 'rxjs'
+import { DialogService } from 'primeng/dynamicdialog'
+import { map, Observable, tap } from 'rxjs'
+import {
+  ClientSecretDialogComponent,
+  ClientSecretDialogData,
+} from './client-secret-dialog.component'
 
-/** Task 3: full create/edit, redirect URIs, rotate secret, and repair. */
+type ClientFormModel = {
+  id?: string
+  clientId?: string
+  name?: string
+  redirectUrisText?: string
+  requestsPerSecond?: number
+  isEnabled?: boolean
+}
+
+function splitRedirectUris(text: string | undefined): string[] {
+  if (!text?.trim()) return []
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+}
+
+function joinRedirectUris(uris: string[] | undefined): string {
+  return (uris ?? []).join('\n')
+}
+
 @Component({
   selector: 'app-client-form',
-  imports: [ReactiveFormsModule, FormlyModule, ButtonModule, TranslocoPipe],
+  imports: [ReactiveFormsModule, FormlyModule, ButtonModule, TranslocoPipe, FormActionButtonsComponent],
+  providers: [DialogService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './client-form.component.html',
 })
-export class ClientFormComponent extends BaseFormComponent<ClientResponse> {
+export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
+  private readonly clients = inject(AdminClientsService)
   private readonly users = inject(UserService)
   private readonly transloco = inject(TranslocoService)
+  private readonly feedback = inject(AdminFeedbackService)
+  private readonly dialogService = inject(DialogService)
 
   protected readonly canWrite = this.users.hasPermission('clients.manage')
 
   protected initFormFields(): void {
-    this.fields = []
+    const readOnly = !this.canWrite || this.isArchiveView
+    this.fields = [
+      {
+        key: 'clientId',
+        type: 'input',
+        props: {
+          label: 'admin.system.clients.fields.clientId',
+          required: true,
+          maxLength: 200,
+          disabled: readOnly || this.isEditMode,
+          translate: true,
+        },
+      },
+      {
+        key: 'name',
+        type: 'input',
+        props: {
+          label: 'admin.system.clients.fields.name',
+          required: true,
+          maxLength: 200,
+          disabled: readOnly,
+          translate: true,
+        },
+      },
+      {
+        key: 'redirectUrisText',
+        type: 'textarea',
+        props: {
+          label: 'admin.system.clients.fields.redirectUris',
+          rows: 4,
+          disabled: readOnly,
+          translate: true,
+        },
+      },
+      {
+        key: 'requestsPerSecond',
+        type: 'input-number',
+        props: {
+          label: 'admin.system.clients.fields.requestsPerSecond',
+          required: true,
+          min: 0,
+          disabled: readOnly,
+          translate: true,
+        },
+      },
+      {
+        key: 'isEnabled',
+        type: 'checkbox',
+        props: {
+          label: 'admin.system.clients.fields.isEnabled',
+          disabled: readOnly,
+          translate: true,
+        },
+      },
+    ]
   }
 
-  protected getById(_id: string, _isArchiveView: boolean): Observable<ClientResponse> {
-    return EMPTY
+  override onSubmit(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched()
+      return
+    }
+
+    setTimeout(() => this.loadingService.show())
+
+    if (this.isEditMode) {
+      this.update(this.id!, this.model).subscribe({
+        next: () => {
+          setTimeout(() => this.loadingService.hide())
+          this.dialogRef?.close(true)
+        },
+        error: (error: unknown) => {
+          setTimeout(() => this.loadingService.hide())
+          this.feedback.httpError(error)
+        },
+      })
+      return
+    }
+
+    const body = this.toCreateRequest(this.model)
+    this.clients.createClient(body).subscribe({
+      next: (response: ClientSecretResponse) => {
+        setTimeout(() => this.loadingService.hide())
+        this.feedback.success('admin.common.saved')
+        this.openSecretDialog(response)
+        this.dialogRef?.close(true)
+      },
+      error: (error: unknown) => {
+        setTimeout(() => this.loadingService.hide())
+        this.feedback.httpError(error)
+      },
+    })
   }
 
-  protected create(_data: Partial<ClientResponse>): Observable<ClientResponse> {
-    return EMPTY
+  protected onRotateSecret(): void {
+    if (!this.id || this.isArchiveView || !this.canWrite) return
+
+    const confirmation = this.confirmationService.open({
+      title: this.transloco.translate('admin.system.clients.rotateConfirm.title'),
+      message: this.transloco.translate('admin.system.clients.rotateConfirm.message'),
+      icon: {
+        show: true,
+        name: 'heroicons_outline:exclamation-triangle',
+        color: 'warn',
+      },
+      actions: {
+        confirm: {
+          show: true,
+          label: this.transloco.translate('admin.system.clients.rotate'),
+          color: 'warn',
+        },
+        cancel: {
+          show: true,
+          label: this.transloco.translate('admin.common.cancel'),
+        },
+      },
+      dismissible: true,
+    })
+
+    confirmation.onClose.subscribe((result) => {
+      if (result !== 'confirmed' || !this.id) return
+
+      setTimeout(() => this.loadingService.show())
+      this.clients.rotateClientSecret(this.id).subscribe({
+        next: (response: ClientSecretResponse) => {
+          setTimeout(() => this.loadingService.hide())
+          this.openSecretDialog(response)
+        },
+        error: (error: unknown) => {
+          setTimeout(() => this.loadingService.hide())
+          this.feedback.httpError(error)
+        },
+      })
+    })
   }
 
-  protected update(_id: string, _data: Partial<ClientResponse>): Observable<ClientResponse> {
-    return EMPTY
+  protected getById(id: string, isArchiveView: boolean): Observable<ClientFormModel> {
+    const source$ = isArchiveView ? this.clients.getArchivedClient(id) : this.clients.getClient(id)
+    return source$.pipe(map((response) => this.fromResponse(response)))
   }
 
-  protected delete(_id: string): Observable<ClientResponse> {
-    return EMPTY
+  protected create(_data: Partial<ClientFormModel>): Observable<ClientFormModel> {
+    throw new Error('Use onSubmit for client create (returns ClientSecretResponse)')
   }
 
-  protected mapToModel(data: ClientResponse): Partial<ClientResponse> {
-    return data
+  protected update(id: string, data: Partial<ClientFormModel>): Observable<ClientFormModel> {
+    const body = this.toUpdateRequest(data)
+    return this.clients.updateClient(id, body).pipe(
+      tap({
+        next: () => this.feedback.success('admin.common.saved'),
+        error: (error: unknown) => this.feedback.httpError(error),
+      }),
+      map((response) => this.fromResponse(response)),
+    )
+  }
+
+  protected delete(id: string): Observable<ClientFormModel> {
+    return this.clients.deleteClient(id).pipe(
+      tap({
+        next: () => this.feedback.success('admin.common.deleted'),
+        error: (error: unknown) => this.feedback.httpError(error),
+      }),
+      map((response) => this.fromResponse(response)),
+    )
+  }
+
+  protected mapToModel(data: ClientFormModel): Partial<ClientFormModel> {
+    return { ...data }
+  }
+
+  private fromResponse(data: ClientResponse): ClientFormModel {
+    return {
+      id: data.id,
+      clientId: data.clientId,
+      name: data.name,
+      redirectUrisText: joinRedirectUris(data.redirectUris),
+      requestsPerSecond: Number(data.requestsPerSecond),
+      isEnabled: data.isEnabled,
+    }
   }
 
   protected getDeleteTitle(): string {
@@ -52,6 +247,43 @@ export class ClientFormComponent extends BaseFormComponent<ClientResponse> {
   protected getDeleteMessage(): string {
     return this.transloco.translate('admin.system.clients.deleteMessage', {
       name: this.model.name ?? this.model.clientId ?? '',
+    })
+  }
+
+  private toCreateRequest(data: Partial<ClientFormModel>): ClientCreateRequest {
+    return {
+      clientId: data.clientId!,
+      name: data.name!,
+      redirectUris: splitRedirectUris(data.redirectUrisText),
+      requestsPerSecond: data.requestsPerSecond ?? 0,
+      isEnabled: data.isEnabled ?? true,
+    }
+  }
+
+  private toUpdateRequest(data: Partial<ClientFormModel>): ClientUpdateRequest {
+    return {
+      clientId: data.clientId ?? null,
+      name: data.name ?? null,
+      redirectUris: splitRedirectUris(data.redirectUrisText),
+      requestsPerSecond: data.requestsPerSecond ?? null,
+      isEnabled: data.isEnabled ?? null,
+    }
+  }
+
+  private openSecretDialog(response: ClientSecretResponse): void {
+    const data: ClientSecretDialogData = {
+      clientId: response.clientId,
+      clientSecret: response.clientSecret,
+    }
+    this.dialogService.open(ClientSecretDialogComponent, {
+      header: this.transloco.translate('admin.system.clients.secretModal.title'),
+      width: '32rem',
+      breakpoints: {
+        '640px': '95vw',
+      },
+      modal: true,
+      dismissableMask: false,
+      data,
     })
   }
 }
