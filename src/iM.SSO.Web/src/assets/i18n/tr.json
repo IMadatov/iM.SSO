@@ -283,7 +283,6 @@
                 "searchPlaceholder": "İstemci kimliği veya ad",
                 "enabled": "Etkin",
                 "disabled": "Devre dışı",
-                "formStub": "İstemci formu bir sonraki sürümde kullanılabilir olacak.",
                 "rotate": "Gizli anahtarı yenile",
                 "repair": "İstemciyi geri yükle",
                 "repaired": "İstemci geri yüklendi",

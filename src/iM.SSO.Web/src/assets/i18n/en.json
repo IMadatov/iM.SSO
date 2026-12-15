@@ -283,7 +283,6 @@
                 "searchPlaceholder": "Client ID or name",
                 "enabled": "Enabled",
                 "disabled": "Disabled",
-                "formStub": "Client form will be available in the next release.",
                 "rotate": "Rotate secret",
                 "repair": "Restore client",
                 "repaired": "Client restored",
