@@ -58,3 +58,33 @@ public sealed record SessionResponse(
 public sealed record RevokedCountResponse(int Revoked);
 
 public sealed record SuccessResponse(bool Success);
+
+public sealed record ClientResponse(
+    string Id,
+    string ClientId,
+    string Name,
+    IReadOnlyList<string> RedirectUris,
+    int RequestsPerSecond,
+    bool IsEnabled,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt,
+    DateTimeOffset? DeletedAt);
+
+public sealed record ClientCreateRequest(
+    string ClientId,
+    string Name,
+    IReadOnlyList<string> RedirectUris,
+    int RequestsPerSecond,
+    bool? IsEnabled);
+
+public sealed record ClientUpdateRequest(
+    string? ClientId,
+    string? Name,
+    IReadOnlyList<string>? RedirectUris,
+    int? RequestsPerSecond,
+    bool? IsEnabled);
+
+public sealed record ClientSecretResponse(
+    string Id,
+    string ClientId,
+    string ClientSecret);
