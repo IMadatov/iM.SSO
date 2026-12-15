@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http'
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { ReactiveFormsModule } from '@angular/forms'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
@@ -13,6 +14,7 @@ import { UserService } from 'app/core/user/user.service'
 import { BaseFormComponent } from 'app/shared/abstracts'
 import { FormActionButtonsComponent } from 'app/shared/components/form-action-buttons/form-action-buttons.component'
 import { AdminFeedbackService } from 'app/shared/services/admin-feedback.service'
+import { MessageService } from 'primeng/api'
 import { ButtonModule } from 'primeng/button'
 import { DialogService } from 'primeng/dynamicdialog'
 import { map, Observable, tap } from 'rxjs'
@@ -54,9 +56,11 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
   private readonly users = inject(UserService)
   private readonly transloco = inject(TranslocoService)
   private readonly feedback = inject(AdminFeedbackService)
+  private readonly messages = inject(MessageService)
   private readonly dialogService = inject(DialogService)
 
   protected readonly canWrite = this.users.hasPermission('clients.manage')
+  protected createInFlight = false
 
   protected initFormFields(): void {
     const readOnly = !this.canWrite || this.isArchiveView
@@ -67,7 +71,7 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
         props: {
           label: 'admin.system.clients.fields.clientId',
           required: true,
-          maxLength: 200,
+          maxLength: 128,
           disabled: readOnly || this.isEditMode,
           translate: true,
         },
@@ -108,6 +112,7 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
       {
         key: 'isEnabled',
         type: 'checkbox',
+        defaultValue: true,
         props: {
           label: 'admin.system.clients.fields.isEnabled',
           disabled: readOnly,
@@ -139,13 +144,20 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
         },
         error: (error: unknown) => {
           setTimeout(() => this.loadingService.hide())
-          this.feedback.httpError(error)
+          this.showClientHttpError(error)
         },
       })
       return
     }
 
+    if (this.createInFlight) {
+      return
+    }
+
     const body = this.toCreateRequest(this.model)
+    this.createInFlight = true
+    this.cdr.markForCheck()
+
     this.clients.createClient(body).subscribe({
       next: (response: ClientSecretResponse) => {
         setTimeout(() => this.loadingService.hide())
@@ -155,7 +167,9 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
       },
       error: (error: unknown) => {
         setTimeout(() => this.loadingService.hide())
-        this.feedback.httpError(error)
+        this.createInFlight = false
+        this.cdr.markForCheck()
+        this.showClientHttpError(error)
       },
     })
   }
@@ -199,7 +213,7 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
         },
         error: (error: unknown) => {
           setTimeout(() => this.loadingService.hide())
-          this.feedback.httpError(error)
+          this.showClientHttpError(error)
         },
       })
     })
@@ -241,7 +255,7 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
         },
         error: (error: unknown) => {
           setTimeout(() => this.loadingService.hide())
-          this.feedback.httpError(error)
+          this.showClientHttpError(error)
         },
       })
     })
@@ -268,7 +282,7 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
     return this.clients.deleteClient(id).pipe(
       tap({
         next: () => this.feedback.success('admin.common.deleted'),
-        error: (error: unknown) => this.feedback.httpError(error),
+        error: (error: unknown) => this.showClientHttpError(error),
       }),
       map((response) => this.fromResponse(response)),
     )
@@ -317,6 +331,22 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
       requestsPerSecond: data.requestsPerSecond ?? null,
       isEnabled: data.isEnabled ?? null,
     }
+  }
+
+  private showClientHttpError(error: unknown): void {
+    if (!(error instanceof HttpErrorResponse) || error.status === 0 || error.status === 403 || error.status >= 500) {
+      return
+    }
+    const body = error.error as { message?: string | string[]; error?: string } | null
+    const fromError = typeof body?.error === 'string' ? body.error.trim() : ''
+    const message = body?.message
+    const fromMessage = Array.isArray(message) ? message.join(', ') : (message ?? '')
+    const detail = fromError || fromMessage
+    this.messages.add({
+      severity: 'error',
+      summary: detail || this.transloco.translate('errors.server'),
+      life: 5000,
+    })
   }
 
   private openSecretDialog(response: ClientSecretResponse): void {

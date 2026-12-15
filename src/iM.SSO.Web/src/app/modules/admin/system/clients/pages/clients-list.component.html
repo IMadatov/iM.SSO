@@ -4,7 +4,7 @@
     [columns]="columns"
     [addButtonText]="'admin.system.clients.addNew'"
     addButtonIcon="pi pi-plus"
-    [showAddButton]="canWrite()"
+    [showAddButton]="canWrite() && !gridService.isArchiveView()"
     [templateCostumFields]="cell"
     (onClickAdd)="onAddClick()"
     (onRowSelect)="onRowSelect($event)"

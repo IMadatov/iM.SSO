@@ -303,7 +303,7 @@
                     "copied": "Panoya kopyalandı"
                 },
                 "deleteTitle": "İstemciyi sil",
-                "deleteMessage": "\"{{name}}\" silinsin mi? Yeni bir istemci oluşturulana kadar bu uygulama için OAuth oturum açma durur.",
+                "deleteMessage": "\"{{name}}\" arşivlensin mi? İstemciyi arşivden geri yükleyene kadar bu uygulama için OAuth oturum açma duraklatılır.",
                 "fields": {
                     "clientId": "İstemci kimliği",
                     "name": "Ad",

@@ -303,7 +303,7 @@
                     "copied": "Copied to clipboard"
                 },
                 "deleteTitle": "Delete client",
-                "deleteMessage": "Delete \"{{name}}\"? OAuth sign-in for this application stops until you create a new client.",
+                "deleteMessage": "Archive \"{{name}}\"? OAuth sign-in pauses until you restore the client from the archive.",
                 "fields": {
                     "clientId": "Client ID",
                     "name": "Name",
