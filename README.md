@@ -83,6 +83,10 @@ Manual mapping via EF `Select`. No BaseCrud package (keeps Vertical Slice).
 
 Admin UI `AuthService` still expects embedded `user` on token responses — adapt FE to call `me` separately (or keep `devMock` until then).
 
+### Admin clients
+
+- `/api/admin/clients` — operator CRUD (archive, repair, rotate-secret); client secret returned once on create/rotate only (stored hashed). No OAuth authorization-server protocol yet.
+
 ### Queryable usage (VSA)
 
 PrimeNG-style filters on `QueryRequest.Filters` (`field → { value, matchMode }`), then sort → project → page:
