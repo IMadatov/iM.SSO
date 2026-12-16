@@ -13,7 +13,6 @@
  */
 
 export interface ClientCreateRequest {
-  clientId: string;
   name: string;
   redirectUris: string[];
   /** @pattern ^-?(?:0|[1-9]\d*)$ */

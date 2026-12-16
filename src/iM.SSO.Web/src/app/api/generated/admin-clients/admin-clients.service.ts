@@ -57,7 +57,7 @@ export class AdminClientsService {
       );
     }
   /**
- * Registers a new OAuth application client and returns the plaintext client secret once. Requires CanManageClients.
+ * Registers a new OAuth application client. The server assigns clientId and returns it with the plaintext client secret once. Requires CanManageClients.
  * @summary Create application client
  */
  createClient<TData = ClientSecretResponse>(

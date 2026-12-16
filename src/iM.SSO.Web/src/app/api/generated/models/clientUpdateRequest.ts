@@ -14,8 +14,6 @@
 
 export interface ClientUpdateRequest {
   /** @nullable */
-  clientId: string | null;
-  /** @nullable */
   name: string | null;
   /** @nullable */
   redirectUris: string[] | null;

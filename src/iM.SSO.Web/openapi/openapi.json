@@ -831,7 +831,7 @@
           "AdminClients"
         ],
         "summary": "Create application client",
-        "description": "Registers a new OAuth application client and returns the plaintext client secret once. Requires CanManageClients.",
+        "description": "Registers a new OAuth application client. The server assigns clientId and returns it with the plaintext client secret once. Requires CanManageClients.",
         "operationId": "CreateClient",
         "requestBody": {
           "content": {
@@ -1576,7 +1576,6 @@
       },
       "ClientCreateRequest": {
         "required": [
-          "clientId",
           "name",
           "redirectUris",
           "requestsPerSecond",
@@ -1584,9 +1583,6 @@
         ],
         "type": "object",
         "properties": {
-          "clientId": {
-            "type": "string"
-          },
           "name": {
             "type": "string"
           },
@@ -1690,7 +1686,6 @@
       },
       "ClientUpdateRequest": {
         "required": [
-          "clientId",
           "name",
           "redirectUris",
           "requestsPerSecond",
@@ -1698,12 +1693,6 @@
         ],
         "type": "object",
         "properties": {
-          "clientId": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
           "name": {
             "type": [
               "null",
