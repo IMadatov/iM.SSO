@@ -301,7 +301,9 @@
                     "clientSecret": "Client secret",
                     "copy": "Copy secret",
                     "copyClientId": "Copy client ID",
-                    "copied": "Copied to clipboard"
+                    "copied": "Copied to clipboard",
+                    "downloadJson": "Download JSON",
+                    "downloaded": "Credentials downloaded"
                 },
                 "deleteTitle": "Delete client",
                 "deleteMessage": "Archive \"{{name}}\"? OAuth sign-in pauses until you restore the client from the archive.",

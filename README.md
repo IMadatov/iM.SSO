@@ -10,11 +10,11 @@ dotnet run --project src/iM.SSO.AppHost
 
 This starts:
 
-- **api** — `iM.SSO.Api`
-- **web** — Fuse admin UI (`src/iM.SSO.Web`)
-- **postgres** / **sso-db** — database
-- **redis** — HybridCache L2 (`IDistributedCache`); use `ICacheManager` for keys `iM.SSO:{env}:{module}:{entity}:{id}` and tag invalidation
-- **pgAdmin** — optional DB UI
+- **api** — `iM.SSO.Api` on `http://localhost:5241`
+- **web** — Fuse admin UI (`src/iM.SSO.Web`) on `http://localhost:4222`
+- **postgres** / **sso-db** — database (persistent container + data volume, host port **5434**)
+- **redis** — HybridCache L2 (`IDistributedCache`); use `ICacheManager` for keys `iM.SSO:{env}:{module}:{entity}:{id}` and tag invalidation (persistent container + data volume, host port **6379**)
+- **pgAdmin** — optional DB UI (persistent container, host port **5050**)
 - Aspire dashboard — local logs, traces, endpoints
 
 Supported local run for the API is via AppHost (Postgres + Redis connection strings are injected by Aspire).
@@ -30,7 +30,7 @@ cd src/iM.SSO.Web
 npm start
 ```
 
-- Standalone URL: http://localhost:4222 (Aspire assigns `PORT` when hosted)
+- URL: http://localhost:4222 (Aspire and standalone `npm start`)
 - Dev mock login: `admin@example.com` / `admin`
 - Not wired to iM.SSO.Api yet
 - AppHost prepends nvm’s Node `bin` to `PATH` when `npm` isn’t already visible (common when launching from an IDE)

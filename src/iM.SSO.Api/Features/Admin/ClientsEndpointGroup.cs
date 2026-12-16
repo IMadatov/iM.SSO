@@ -202,7 +202,7 @@ public sealed class ClientsEndpointGroup : IEndpointGroup
         string? clientId = null;
         for (var attempt = 0; attempt < ClientIdGenerator.MaxCreateAttempts; attempt++)
         {
-            var candidate = ClientIdGenerator.Create();
+            var candidate = ClientIdGenerator.Create(request.Name);
             var taken = await db.ApplicationClients.IgnoreQueryFilters()
                 .AnyAsync(c => c.ClientId == candidate, cancellationToken);
             if (!taken)

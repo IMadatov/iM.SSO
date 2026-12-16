@@ -4,11 +4,20 @@ NodePath.EnsureOnPath();
 
 var builder = DistributedApplication.CreateBuilder(args);
 
+// Host ports stay fixed across AppHost restarts. 5432 is already taken on this machine.
 var postgres = builder.AddPostgres("postgres")
-    .WithPgAdmin()
+    .WithLifetime(ContainerLifetime.Persistent)
+    .WithDataVolume()
+    .WithHostPort(5434)
+    .WithPgAdmin(pgAdmin => pgAdmin
+        .WithLifetime(ContainerLifetime.Persistent)
+        .WithHostPort(5050))
     .AddDatabase("sso-db");
 
-var redis = builder.AddRedis("redis");
+var redis = builder.AddRedis("redis")
+    .WithLifetime(ContainerLifetime.Persistent)
+    .WithDataVolume()
+    .WithHostPort(6379);
 
 // Pin http to launchSettings port so the Angular `apiUrl` (localhost:5241) stays valid under Aspire.
 var api = builder.AddDotnetProject("api", "../iM.SSO.Api/iM.SSO.Api.csproj")
@@ -28,7 +37,7 @@ builder.AddExecutable("api-generate", "npm", webDir, "run", "api:generate")
     .WithExplicitStart();
 
 builder.AddJavaScriptApp("web", webDir, runScriptName: "start")
-    .WithHttpEndpoint(env: "PORT")
+    .WithHttpEndpoint(port: 4222, env: "PORT")
     .WithExternalHttpEndpoints()
     .WithReference(api)
     .WaitFor(api);

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing'
+import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { provideTransloco, TranslocoLoader } from '@jsverse/transloco'
 import { AdminFeedbackService } from 'app/shared/services/admin-feedback.service'
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog'
@@ -13,11 +14,13 @@ class TestTranslocoLoader implements TranslocoLoader {
 
 describe('ClientSecretDialogComponent copy', () => {
   let component: ClientSecretDialogComponent
+  let fixture: ReturnType<typeof TestBed.createComponent<ClientSecretDialogComponent>>
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ClientSecretDialogComponent],
       providers: [
+        provideNoopAnimations(),
         provideTransloco({
           config: { availableLangs: ['en'], defaultLang: 'en' },
           loader: TestTranslocoLoader,
@@ -31,7 +34,7 @@ describe('ClientSecretDialogComponent copy', () => {
       ],
     }).compileComponents()
 
-    const fixture = TestBed.createComponent(ClientSecretDialogComponent)
+    fixture = TestBed.createComponent(ClientSecretDialogComponent)
     component = fixture.componentInstance
     spyOn(navigator.clipboard, 'writeText').and.resolveTo()
   })
@@ -44,5 +47,32 @@ describe('ClientSecretDialogComponent copy', () => {
   it('copies the client secret', async () => {
     await (component as unknown as { onCopy: () => Promise<void> }).onCopy()
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('imssocs-secret')
+  })
+
+  it('downloads client id and secret as JSON', async () => {
+    let downloaded: Blob | undefined
+    let filename = ''
+    spyOn(URL, 'createObjectURL').and.callFake((obj: Blob | MediaSource) => {
+      downloaded = obj as Blob
+      return 'blob:client-credentials'
+    })
+    spyOn(URL, 'revokeObjectURL')
+    spyOn(HTMLAnchorElement.prototype, 'click').and.callFake(function (this: HTMLAnchorElement) {
+      filename = this.download
+    })
+
+    fixture.detectChanges()
+    const buttons = [...fixture.nativeElement.querySelectorAll('button')] as HTMLButtonElement[]
+    const download = buttons.find((button) => button.textContent?.includes('downloadJson') || button.querySelector('.pi-download'))
+    expect(download).toBeDefined()
+    download!.click()
+
+    expect(filename).toBe('imssocid-abc.json')
+    expect(downloaded).toBeDefined()
+    expect(downloaded!.type).toBe('application/json')
+    expect(JSON.parse(await downloaded!.text())).toEqual({
+      clientId: 'imssocid-abc',
+      clientSecret: 'imssocs-secret',
+    })
   })
 })

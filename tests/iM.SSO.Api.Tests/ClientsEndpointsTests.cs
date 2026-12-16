@@ -37,8 +37,8 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
         var generatedClientId = createdDoc.RootElement.GetProperty("clientId").GetString();
         var initialSecret = createdDoc.RootElement.GetProperty("clientSecret").GetString();
         Assert.False(string.IsNullOrWhiteSpace(id));
-        Assert.StartsWith(ClientIdGenerator.Prefix, generatedClientId);
-        Assert.Matches("^imssocid-[A-Za-z0-9_-]+$", generatedClientId);
+        Assert.StartsWith("imssocid-hr-portal-", generatedClientId);
+        Assert.Matches("^imssocid-hr-portal-[A-Za-z0-9_-]+$", generatedClientId);
         Assert.StartsWith(ClientSecretGenerator.Prefix, initialSecret);
 
         var getById = await client.GetAsync($"/api/admin/clients/{id}");
@@ -194,7 +194,7 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
         using var doc = await JsonDocument.ParseAsync(await create.Content.ReadAsStreamAsync());
         var clientId = doc.RootElement.GetProperty("clientId").GetString();
         Assert.NotEqual("caller-chosen-id", clientId);
-        Assert.StartsWith(ClientIdGenerator.Prefix, clientId);
+        Assert.StartsWith("imssocid-ignored-id-", clientId);
     }
 
     [Fact]

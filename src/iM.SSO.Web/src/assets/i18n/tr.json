@@ -301,7 +301,9 @@
                     "clientSecret": "Gizli anahtar",
                     "copy": "Gizli anahtarı kopyala",
                     "copyClientId": "İstemci kimliğini kopyala",
-                    "copied": "Panoya kopyalandı"
+                    "copied": "Panoya kopyalandı",
+                    "downloadJson": "JSON indir",
+                    "downloaded": "Kimlik bilgileri indirildi"
                 },
                 "deleteTitle": "İstemciyi sil",
                 "deleteMessage": "\"{{name}}\" arşivlensin mi? İstemciyi arşivden geri yükleyene kadar bu uygulama için OAuth oturum açma duraklatılır.",
