@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http'
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
-import { AbstractControl, ReactiveFormsModule } from '@angular/forms'
+import { ReactiveFormsModule } from '@angular/forms'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { FormlyModule } from '@ngx-formly/core'
 import {
@@ -18,7 +18,12 @@ import { MessageService } from 'primeng/api'
 import { ButtonModule } from 'primeng/button'
 import { DialogService } from 'primeng/dynamicdialog'
 import { map, Observable, tap } from 'rxjs'
-import { slugClientId } from '../common/client-id-slug'
+import {
+  joinRedirectUris,
+  splitRedirectUris,
+  toClientCreateRequest,
+  toClientUpdateRequest,
+} from '../common/client-requests'
 import {
   ClientSecretDialogComponent,
   ClientSecretDialogData,
@@ -31,18 +36,6 @@ type ClientFormModel = {
   redirectUrisText?: string
   requestsPerSecond?: number
   isEnabled?: boolean
-}
-
-function splitRedirectUris(text: string | undefined): string[] {
-  if (!text?.trim()) return []
-  return text
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-}
-
-function joinRedirectUris(uris: string[] | undefined): string {
-  return (uris ?? []).join('\n')
 }
 
 @Component({
@@ -62,12 +55,9 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
 
   protected readonly canWrite = this.users.hasPermission('clients.manage')
   protected createInFlight = false
-  private clientIdManuallyEdited = false
-  private applyingClientIdSlug = false
 
   protected initFormFields(): void {
     const readOnly = !this.canWrite || this.isArchiveView
-    const autoSlugClientId = !this.isEditMode && !readOnly
 
     this.fields = [
       {
@@ -80,36 +70,22 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
           disabled: readOnly,
           translate: true,
         },
-        hooks: autoSlugClientId
-          ? {
-              onInit: (field) => {
-                field.formControl?.valueChanges.subscribe((value: string) => this.syncClientIdFromName(value))
-              },
-            }
-          : undefined,
       },
-      {
-        key: 'clientId',
-        type: 'input',
-        props: {
-          label: 'admin.system.clients.fields.clientId',
-          required: true,
-          maxLength: 128,
-          disabled: readOnly || this.isEditMode,
-          translate: true,
-        },
-        hooks: autoSlugClientId
-          ? {
-              onInit: (field) => {
-                field.formControl?.valueChanges.subscribe(() => {
-                  if (!this.applyingClientIdSlug && field.formControl?.dirty) {
-                    this.clientIdManuallyEdited = true
-                  }
-                })
+      ...(this.isEditMode || this.isArchiveView
+        ? [
+            {
+              key: 'clientId',
+              type: 'input',
+              props: {
+                label: 'admin.system.clients.fields.clientId',
+                required: false,
+                maxLength: 128,
+                disabled: true,
+                translate: true,
               },
-            }
-          : undefined,
-      },
+            } as const,
+          ]
+        : []),
       {
         key: 'redirectUrisText',
         type: 'textarea',
@@ -336,38 +312,12 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
     })
   }
 
-  private syncClientIdFromName(name: string | undefined): void {
-    if (this.isEditMode || this.clientIdManuallyEdited) {
-      return
-    }
-
-    const clientId = slugClientId(name)
-    this.applyingClientIdSlug = true
-    const control = this.form.get('clientId') as AbstractControl<string> | null
-    control?.setValue(clientId, { emitEvent: false })
-    this.model = { ...this.model, clientId }
-    this.applyingClientIdSlug = false
-    this.cdr.markForCheck()
-  }
-
   private toCreateRequest(data: Partial<ClientFormModel>): ClientCreateRequest {
-    return {
-      clientId: data.clientId!,
-      name: data.name!,
-      redirectUris: splitRedirectUris(data.redirectUrisText),
-      requestsPerSecond: data.requestsPerSecond ?? 1,
-      isEnabled: data.isEnabled ?? true,
-    }
+    return toClientCreateRequest(data)
   }
 
   private toUpdateRequest(data: Partial<ClientFormModel>): ClientUpdateRequest {
-    return {
-      clientId: data.clientId ?? null,
-      name: data.name ?? null,
-      redirectUris: splitRedirectUris(data.redirectUrisText),
-      requestsPerSecond: data.requestsPerSecond ?? null,
-      isEnabled: data.isEnabled ?? null,
-    }
+    return toClientUpdateRequest(data)
   }
 
   private showClientHttpError(error: unknown): void {
