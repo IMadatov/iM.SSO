@@ -58,8 +58,8 @@ public sealed class ClientsEndpointGroup : IEndpointGroup
             .WithName("CreateClient")
             .WithSummary("Create application client")
             .WithDescription(
-                "Registers a new OAuth application client and returns the plaintext client secret once. " +
-                "Requires CanManageClients.")
+                "Registers a new OAuth application client. The server assigns clientId and returns it with the " +
+                "plaintext client secret once. Requires CanManageClients.")
             .RequireAuthorization(AuthorizationPolicies.CanManageClients)
             .Produces<ClientSecretResponse>();
 
@@ -184,11 +184,6 @@ public sealed class ClientsEndpointGroup : IEndpointGroup
         IPasswordHasher<ApplicationClient> hasher,
         CancellationToken cancellationToken)
     {
-        if (!TryNormalizeClientId(request.ClientId, out var clientId, out var clientIdError))
-        {
-            return Results.BadRequest(new { error = clientIdError });
-        }
-
         if (string.IsNullOrWhiteSpace(request.Name))
         {
             return Results.BadRequest(new { error = "Name is required." });
@@ -204,10 +199,24 @@ public sealed class ClientsEndpointGroup : IEndpointGroup
             return Results.BadRequest(new { error = rpsError });
         }
 
-        if (await db.ApplicationClients.IgnoreQueryFilters()
-                .AnyAsync(c => c.ClientId == clientId, cancellationToken))
+        string? clientId = null;
+        for (var attempt = 0; attempt < ClientIdGenerator.MaxCreateAttempts; attempt++)
         {
-            return Results.Conflict(new { error = "Client id already exists." });
+            var candidate = ClientIdGenerator.Create();
+            var taken = await db.ApplicationClients.IgnoreQueryFilters()
+                .AnyAsync(c => c.ClientId == candidate, cancellationToken);
+            if (!taken)
+            {
+                clientId = candidate;
+                break;
+            }
+        }
+
+        if (clientId is null)
+        {
+            return Results.Problem(
+                statusCode: StatusCodes.Status500InternalServerError,
+                title: "Could not allocate a unique client id.");
         }
 
         var secret = ClientSecretGenerator.Create();
@@ -240,22 +249,6 @@ public sealed class ClientsEndpointGroup : IEndpointGroup
         if (client is null)
         {
             return Results.NotFound();
-        }
-
-        if (request.ClientId is not null)
-        {
-            if (!TryNormalizeClientId(request.ClientId, out var clientId, out var clientIdError))
-            {
-                return Results.BadRequest(new { error = clientIdError });
-            }
-
-            if (await db.ApplicationClients.IgnoreQueryFilters()
-                    .AnyAsync(c => c.ClientId == clientId && c.Id != id, cancellationToken))
-            {
-                return Results.Conflict(new { error = "Client id already exists." });
-            }
-
-            client.ClientId = clientId;
         }
 
         if (request.Name is not null)
@@ -350,26 +343,6 @@ public sealed class ClientsEndpointGroup : IEndpointGroup
         client.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         return Results.Ok(ToSecretResponse(client, secret));
-    }
-
-    private static bool TryNormalizeClientId(string? raw, out string clientId, out string? error)
-    {
-        if (string.IsNullOrWhiteSpace(raw))
-        {
-            clientId = string.Empty;
-            error = "Client id is required.";
-            return false;
-        }
-
-        clientId = raw.Trim().ToLowerInvariant();
-        if (clientId.Length > 128)
-        {
-            error = "Client id must be at most 128 characters.";
-            return false;
-        }
-
-        error = null;
-        return true;
     }
 
     private static bool TryNormalizeRedirectUris(

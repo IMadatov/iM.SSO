@@ -71,14 +71,12 @@ public sealed record ClientResponse(
     DateTimeOffset? DeletedAt);
 
 public sealed record ClientCreateRequest(
-    string ClientId,
     string Name,
     IReadOnlyList<string> RedirectUris,
     int RequestsPerSecond,
     bool? IsEnabled);
 
 public sealed record ClientUpdateRequest(
-    string? ClientId,
     string? Name,
     IReadOnlyList<string>? RedirectUris,
     int? RequestsPerSecond,

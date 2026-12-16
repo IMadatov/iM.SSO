@@ -3,8 +3,12 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using iM.SSO.Api.Common.Identity;
+using iM.SSO.Api.Common.Persistence;
+using iM.SSO.Api.Common.Persistence.Entities;
 using iM.SSO.Api.Common.Security;
 using iM.SSO.Api.Features.Auth;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace iM.SSO.Api.Tests;
 
@@ -20,12 +24,8 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
     {
         var client = await CreateAuthedClientAsync();
 
-        var suffix = Guid.NewGuid().ToString("N")[..8];
-        var clientId = $"hr-portal-{suffix}";
-
         var create = await client.PostAsJsonAsync("/api/admin/clients", new
         {
-            clientId,
             name = "HR Portal",
             redirectUris = new[] { "https://hr.example.gov/callback" },
             requestsPerSecond = 20,
@@ -34,16 +34,18 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
         Assert.Equal(HttpStatusCode.OK, create.StatusCode);
         using var createdDoc = await JsonDocument.ParseAsync(await create.Content.ReadAsStreamAsync());
         var id = createdDoc.RootElement.GetProperty("id").GetString();
+        var generatedClientId = createdDoc.RootElement.GetProperty("clientId").GetString();
         var initialSecret = createdDoc.RootElement.GetProperty("clientSecret").GetString();
         Assert.False(string.IsNullOrWhiteSpace(id));
-        Assert.False(string.IsNullOrWhiteSpace(initialSecret));
+        Assert.StartsWith(ClientIdGenerator.Prefix, generatedClientId);
+        Assert.Matches("^imssocid-[A-Za-z0-9_-]+$", generatedClientId);
         Assert.StartsWith(ClientSecretGenerator.Prefix, initialSecret);
 
         var getById = await client.GetAsync($"/api/admin/clients/{id}");
         Assert.Equal(HttpStatusCode.OK, getById.StatusCode);
         using var getDoc = await JsonDocument.ParseAsync(await getById.Content.ReadAsStreamAsync());
         AssertSecretAbsent(getDoc.RootElement);
-        Assert.Equal(clientId, getDoc.RootElement.GetProperty("clientId").GetString());
+        Assert.Equal(generatedClientId, getDoc.RootElement.GetProperty("clientId").GetString());
 
         var list = await client.GetAsync("/api/admin/clients");
         Assert.Equal(HttpStatusCode.OK, list.StatusCode);
@@ -77,6 +79,7 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
         var rotatedSecret = rotateDoc.RootElement.GetProperty("clientSecret").GetString();
         Assert.NotEqual(initialSecret, rotatedSecret);
         Assert.StartsWith(ClientSecretGenerator.Prefix, rotatedSecret);
+        Assert.Equal(generatedClientId, rotateDoc.RootElement.GetProperty("clientId").GetString());
 
         var delete = await client.DeleteAsync($"/api/admin/clients/{id}");
         Assert.Equal(HttpStatusCode.OK, delete.StatusCode);
@@ -93,15 +96,14 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
             archiveDoc.RootElement.GetProperty("data").EnumerateArray(),
             e => e.GetProperty("id").GetString() == id);
 
-        var recreateAfterArchive = await client.PostAsJsonAsync("/api/admin/clients", new
+        var createAfterArchive = await client.PostAsJsonAsync("/api/admin/clients", new
         {
-            clientId,
             name = "HR Portal Again",
             redirectUris = new[] { "https://hr.example.gov/callback" },
             requestsPerSecond = 20,
             isEnabled = true,
         });
-        Assert.Equal(HttpStatusCode.Conflict, recreateAfterArchive.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, createAfterArchive.StatusCode);
 
         var activeList = await client.GetAsync("/api/admin/clients");
         using var activeDoc = await JsonDocument.ParseAsync(await activeList.Content.ReadAsStreamAsync());
@@ -124,15 +126,13 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
     }
 
     [Fact]
-    public async Task Clients_validation_returns_400_or_409()
+    public async Task Clients_validation_returns_400()
     {
         var client = await CreateAuthedClientAsync();
         var suffix = Guid.NewGuid().ToString("N")[..8];
-        var clientId = $"valid-{suffix}";
 
         var emptyRedirects = await client.PostAsJsonAsync("/api/admin/clients", new
         {
-            clientId = $"empty-uri-{suffix}",
             name = "Bad",
             redirectUris = Array.Empty<string>(),
             requestsPerSecond = 10,
@@ -141,7 +141,6 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
 
         var fragmentUri = await client.PostAsJsonAsync("/api/admin/clients", new
         {
-            clientId = $"frag-{suffix}",
             name = "Bad",
             redirectUris = new[] { "https://example.com/cb#frag" },
             requestsPerSecond = 10,
@@ -150,7 +149,6 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
 
         var zeroRps = await client.PostAsJsonAsync("/api/admin/clients", new
         {
-            clientId = $"rps-{suffix}",
             name = "Bad",
             redirectUris = new[] { "https://example.com/callback" },
             requestsPerSecond = 0,
@@ -159,21 +157,118 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
 
         var first = await client.PostAsJsonAsync("/api/admin/clients", new
         {
-            clientId,
             name = "First",
             redirectUris = new[] { "https://example.com/callback" },
             requestsPerSecond = 10,
         });
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        using var firstDoc = await JsonDocument.ParseAsync(await first.Content.ReadAsStreamAsync());
+        var firstId = firstDoc.RootElement.GetProperty("clientId").GetString();
 
-        var duplicate = await client.PostAsJsonAsync("/api/admin/clients", new
+        var second = await client.PostAsJsonAsync("/api/admin/clients", new
         {
-            clientId,
-            name = "Duplicate",
+            name = "Second",
             redirectUris = new[] { "https://other.example/callback" },
             requestsPerSecond = 10,
         });
-        Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        using var secondDoc = await JsonDocument.ParseAsync(await second.Content.ReadAsStreamAsync());
+        var secondId = secondDoc.RootElement.GetProperty("clientId").GetString();
+        Assert.StartsWith(ClientIdGenerator.Prefix, firstId);
+        Assert.StartsWith(ClientIdGenerator.Prefix, secondId);
+        Assert.NotEqual(firstId, secondId);
+    }
+
+    [Fact]
+    public async Task Create_ignores_caller_supplied_client_id()
+    {
+        var client = await CreateAuthedClientAsync();
+        var create = await client.PostAsJsonAsync("/api/admin/clients", new
+        {
+            clientId = "caller-chosen-id",
+            name = "Ignored Id",
+            redirectUris = new[] { "https://example.com/callback" },
+            requestsPerSecond = 10,
+        });
+        Assert.Equal(HttpStatusCode.OK, create.StatusCode);
+        using var doc = await JsonDocument.ParseAsync(await create.Content.ReadAsStreamAsync());
+        var clientId = doc.RootElement.GetProperty("clientId").GetString();
+        Assert.NotEqual("caller-chosen-id", clientId);
+        Assert.StartsWith(ClientIdGenerator.Prefix, clientId);
+    }
+
+    [Fact]
+    public async Task Update_does_not_change_client_id()
+    {
+        var client = await CreateAuthedClientAsync();
+        var create = await client.PostAsJsonAsync("/api/admin/clients", new
+        {
+            name = "Frozen Id",
+            redirectUris = new[] { "https://example.com/callback" },
+            requestsPerSecond = 10,
+        });
+        Assert.Equal(HttpStatusCode.OK, create.StatusCode);
+        using var createdDoc = await JsonDocument.ParseAsync(await create.Content.ReadAsStreamAsync());
+        var id = createdDoc.RootElement.GetProperty("id").GetString();
+        var originalClientId = createdDoc.RootElement.GetProperty("clientId").GetString();
+
+        var update = await client.PutAsJsonAsync($"/api/admin/clients/{id}", new
+        {
+            clientId = "mutated-id",
+            name = "Frozen Id Updated",
+        });
+        Assert.Equal(HttpStatusCode.OK, update.StatusCode);
+        using var updatedDoc = await JsonDocument.ParseAsync(await update.Content.ReadAsStreamAsync());
+        Assert.Equal(originalClientId, updatedDoc.RootElement.GetProperty("clientId").GetString());
+        Assert.Equal("Frozen Id Updated", updatedDoc.RootElement.GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task Legacy_client_id_still_lists_rotates_archives_and_repairs()
+    {
+        var legacyId = Guid.NewGuid();
+        const string legacyClientId = "hr-portal-legacy";
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<ApplicationClient>>();
+            var now = DateTimeOffset.UtcNow;
+            var entity = new ApplicationClient
+            {
+                Id = legacyId,
+                ClientId = legacyClientId,
+                Name = "Legacy HR",
+                RedirectUris = ["https://hr.example.gov/callback"],
+                RequestsPerSecond = 10,
+                IsEnabled = true,
+                CreatedAt = now,
+                UpdatedAt = now,
+            };
+            entity.ClientSecretHash = hasher.HashPassword(entity, "legacy-secret");
+            db.ApplicationClients.Add(entity);
+            await db.SaveChangesAsync();
+        }
+
+        var client = await CreateAuthedClientAsync();
+        var get = await client.GetAsync($"/api/admin/clients/{legacyId}");
+        Assert.Equal(HttpStatusCode.OK, get.StatusCode);
+        using var getDoc = await JsonDocument.ParseAsync(await get.Content.ReadAsStreamAsync());
+        Assert.Equal(legacyClientId, getDoc.RootElement.GetProperty("clientId").GetString());
+
+        var rotate = await client.PostAsync($"/api/admin/clients/{legacyId}/rotate-secret", null);
+        Assert.Equal(HttpStatusCode.OK, rotate.StatusCode);
+        using var rotateDoc = await JsonDocument.ParseAsync(await rotate.Content.ReadAsStreamAsync());
+        Assert.Equal(legacyClientId, rotateDoc.RootElement.GetProperty("clientId").GetString());
+        Assert.StartsWith(ClientSecretGenerator.Prefix, rotateDoc.RootElement.GetProperty("clientSecret").GetString());
+
+        var delete = await client.DeleteAsync($"/api/admin/clients/{legacyId}");
+        Assert.Equal(HttpStatusCode.OK, delete.StatusCode);
+
+        var repair = await client.GetAsync($"/api/admin/clients/repair/{legacyId}");
+        Assert.Equal(HttpStatusCode.OK, repair.StatusCode);
+
+        var getAfterRepair = await client.GetAsync($"/api/admin/clients/{legacyId}");
+        Assert.Equal(HttpStatusCode.OK, getAfterRepair.StatusCode);
     }
 
     [Fact]
@@ -182,7 +277,6 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
         var client = _factory.CreateClient();
         var response = await client.PostAsJsonAsync("/api/admin/clients", new
         {
-            clientId = "anon-client",
             name = "Anon",
             redirectUris = new[] { "https://example.com/callback" },
             requestsPerSecond = 10,
@@ -194,11 +288,9 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
     public async Task Moderator_can_create_client()
     {
         var client = await CreateAuthedClientAsync("moderator@example.com");
-        var suffix = Guid.NewGuid().ToString("N")[..8];
 
         var create = await client.PostAsJsonAsync("/api/admin/clients", new
         {
-            clientId = $"mod-client-{suffix}",
             name = "Moderator Client",
             redirectUris = new[] { "https://mod.example.gov/callback" },
             requestsPerSecond = 15,
@@ -206,8 +298,10 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
         Assert.Equal(HttpStatusCode.OK, create.StatusCode);
         using var doc = await JsonDocument.ParseAsync(await create.Content.ReadAsStreamAsync());
         var secret = doc.RootElement.GetProperty("clientSecret").GetString();
+        var clientId = doc.RootElement.GetProperty("clientId").GetString();
         Assert.False(string.IsNullOrWhiteSpace(secret));
         Assert.StartsWith(ClientSecretGenerator.Prefix, secret);
+        Assert.StartsWith(ClientIdGenerator.Prefix, clientId);
     }
 
     [Fact]
