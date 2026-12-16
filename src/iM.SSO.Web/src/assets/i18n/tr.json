@@ -300,6 +300,7 @@
                     "clientId": "İstemci kimliği",
                     "clientSecret": "Gizli anahtar",
                     "copy": "Gizli anahtarı kopyala",
+                    "copyClientId": "İstemci kimliğini kopyala",
                     "copied": "Panoya kopyalandı"
                 },
                 "deleteTitle": "İstemciyi sil",

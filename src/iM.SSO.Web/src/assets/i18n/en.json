@@ -300,6 +300,7 @@
                     "clientId": "Client ID",
                     "clientSecret": "Client secret",
                     "copy": "Copy secret",
+                    "copyClientId": "Copy client ID",
                     "copied": "Copied to clipboard"
                 },
                 "deleteTitle": "Delete client",

@@ -27,6 +27,15 @@ export class ClientSecretDialogComponent {
     this.dialogRef.close()
   }
 
+  protected async onCopyClientId(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.data.clientId)
+      this.feedback.success('admin.system.clients.secretModal.copied')
+    } catch {
+      this.feedback.error('errors.server')
+    }
+  }
+
   protected async onCopy(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.data.clientSecret)
