@@ -87,6 +87,10 @@ Admin UI `AuthService` still expects embedded `user` on token responses — adap
 
 - `/api/admin/clients` — operator CRUD (archive, repair, rotate-secret); client secret returned once on create/rotate only (stored hashed). No OAuth authorization-server protocol yet.
 
+### End-users
+
+- Tables `end_users` and `end_user_sign_in_logs` exist. No seed. End-user registration and sign-in are not implemented yet. Operators stay on `/api/auth/*`.
+
 ### Queryable usage (VSA)
 
 PrimeNG-style filters on `QueryRequest.Filters` (`field → { value, matchMode }`), then sort → project → page:

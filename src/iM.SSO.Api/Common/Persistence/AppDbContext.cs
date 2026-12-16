@@ -15,6 +15,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<UserPermission> UserPermissions => Set<UserPermission>();
     public DbSet<OperatorRefreshToken> OperatorRefreshTokens => Set<OperatorRefreshToken>();
     public DbSet<ApplicationClient> ApplicationClients => Set<ApplicationClient>();
+    public DbSet<EndUser> EndUsers => Set<EndUser>();
+    public DbSet<EndUserSignInLog> EndUserSignInLogs => Set<EndUserSignInLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -58,6 +58,7 @@ builder.Services.AddSingleton<ICacheManager, CacheManager>();
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddSingleton<IPasswordHasher<ApplicationClient>, PasswordHasher<ApplicationClient>>();
+builder.Services.AddSingleton<IPasswordHasher<EndUser>, PasswordHasher<EndUser>>();
 builder.Services.AddScoped<IPermissionResolver, PermissionResolver>();
 builder.Services.AddScoped<IOperatorTokenService, OperatorTokenService>();
 
