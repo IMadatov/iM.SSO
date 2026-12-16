@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using iM.SSO.Api.Common.Identity;
+using iM.SSO.Api.Common.Security;
 using iM.SSO.Api.Features.Auth;
 
 namespace iM.SSO.Api.Tests;
@@ -36,6 +37,7 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
         var initialSecret = createdDoc.RootElement.GetProperty("clientSecret").GetString();
         Assert.False(string.IsNullOrWhiteSpace(id));
         Assert.False(string.IsNullOrWhiteSpace(initialSecret));
+        Assert.StartsWith(ClientSecretGenerator.Prefix, initialSecret);
 
         var getById = await client.GetAsync($"/api/admin/clients/{id}");
         Assert.Equal(HttpStatusCode.OK, getById.StatusCode);
@@ -74,6 +76,7 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
         using var rotateDoc = await JsonDocument.ParseAsync(await rotate.Content.ReadAsStreamAsync());
         var rotatedSecret = rotateDoc.RootElement.GetProperty("clientSecret").GetString();
         Assert.NotEqual(initialSecret, rotatedSecret);
+        Assert.StartsWith(ClientSecretGenerator.Prefix, rotatedSecret);
 
         var delete = await client.DeleteAsync($"/api/admin/clients/{id}");
         Assert.Equal(HttpStatusCode.OK, delete.StatusCode);
@@ -202,7 +205,9 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
         });
         Assert.Equal(HttpStatusCode.OK, create.StatusCode);
         using var doc = await JsonDocument.ParseAsync(await create.Content.ReadAsStreamAsync());
-        Assert.False(string.IsNullOrWhiteSpace(doc.RootElement.GetProperty("clientSecret").GetString()));
+        var secret = doc.RootElement.GetProperty("clientSecret").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(secret));
+        Assert.StartsWith(ClientSecretGenerator.Prefix, secret);
     }
 
     [Fact]

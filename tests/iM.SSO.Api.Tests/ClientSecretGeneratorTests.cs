@@ -11,7 +11,8 @@ public sealed class ClientSecretGeneratorTests
         var b = ClientSecretGenerator.Create();
         Assert.False(string.IsNullOrWhiteSpace(a));
         Assert.NotEqual(a, b);
+        Assert.StartsWith(ClientSecretGenerator.Prefix, a);
         Assert.True(a.Length >= 32);
-        Assert.Matches("^[A-Za-z0-9_-]+$", a);
+        Assert.Matches("^imssocs-[A-Za-z0-9_-]+$", a);
     }
 }
