@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http'
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
-import { ReactiveFormsModule } from '@angular/forms'
+import { AbstractControl, ReactiveFormsModule } from '@angular/forms'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { FormlyModule } from '@ngx-formly/core'
 import {
@@ -18,6 +18,7 @@ import { MessageService } from 'primeng/api'
 import { ButtonModule } from 'primeng/button'
 import { DialogService } from 'primeng/dynamicdialog'
 import { map, Observable, tap } from 'rxjs'
+import { slugClientId } from '../common/client-id-slug'
 import {
   ClientSecretDialogComponent,
   ClientSecretDialogData,
@@ -61,21 +62,14 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
 
   protected readonly canWrite = this.users.hasPermission('clients.manage')
   protected createInFlight = false
+  private clientIdManuallyEdited = false
+  private applyingClientIdSlug = false
 
   protected initFormFields(): void {
     const readOnly = !this.canWrite || this.isArchiveView
+    const autoSlugClientId = !this.isEditMode && !readOnly
+
     this.fields = [
-      {
-        key: 'clientId',
-        type: 'input',
-        props: {
-          label: 'admin.system.clients.fields.clientId',
-          required: true,
-          maxLength: 128,
-          disabled: readOnly || this.isEditMode,
-          translate: true,
-        },
-      },
       {
         key: 'name',
         type: 'input',
@@ -86,6 +80,35 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
           disabled: readOnly,
           translate: true,
         },
+        hooks: autoSlugClientId
+          ? {
+              onInit: (field) => {
+                field.formControl?.valueChanges.subscribe((value: string) => this.syncClientIdFromName(value))
+              },
+            }
+          : undefined,
+      },
+      {
+        key: 'clientId',
+        type: 'input',
+        props: {
+          label: 'admin.system.clients.fields.clientId',
+          required: true,
+          maxLength: 128,
+          disabled: readOnly || this.isEditMode,
+          translate: true,
+        },
+        hooks: autoSlugClientId
+          ? {
+              onInit: (field) => {
+                field.formControl?.valueChanges.subscribe(() => {
+                  if (!this.applyingClientIdSlug && field.formControl?.dirty) {
+                    this.clientIdManuallyEdited = true
+                  }
+                })
+              },
+            }
+          : undefined,
       },
       {
         key: 'redirectUrisText',
@@ -311,6 +334,20 @@ export class ClientFormComponent extends BaseFormComponent<ClientFormModel> {
     return this.transloco.translate('admin.system.clients.deleteMessage', {
       name: this.model.name ?? this.model.clientId ?? '',
     })
+  }
+
+  private syncClientIdFromName(name: string | undefined): void {
+    if (this.isEditMode || this.clientIdManuallyEdited) {
+      return
+    }
+
+    const clientId = slugClientId(name)
+    this.applyingClientIdSlug = true
+    const control = this.form.get('clientId') as AbstractControl<string> | null
+    control?.setValue(clientId, { emitEvent: false })
+    this.model = { ...this.model, clientId }
+    this.applyingClientIdSlug = false
+    this.cdr.markForCheck()
   }
 
   private toCreateRequest(data: Partial<ClientFormModel>): ClientCreateRequest {
