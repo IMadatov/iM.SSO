@@ -279,14 +279,14 @@
         }
       }
     },
-    "/api/admin/admins": {
+    "/api/admin/roles": {
       "get": {
         "tags": [
-          "AdminOperators"
+          "AdminRoles"
         ],
-        "summary": "List all operators",
-        "description": "Returns every non-archived operator with roleIds/roleNames. Requires CanReadAdmins. Prefer PaginateAdmins for table UIs.",
-        "operationId": "ListAdmins",
+        "summary": "List all roles",
+        "description": "Returns every non-archived role with assigned permission keys. Requires CanReadRoles. Prefer PaginateRoles for table UIs.",
+        "operationId": "ListRoles",
         "responses": {
           "200": {
             "description": "OK",
@@ -295,7 +295,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/AdminResponse"
+                    "$ref": "#/components/schemas/RoleResponse"
                   }
                 }
               }
@@ -305,16 +305,16 @@
       },
       "post": {
         "tags": [
-          "AdminOperators"
+          "AdminRoles"
         ],
-        "summary": "Create operator",
-        "description": "Creates an operator with email, display name, password, and roleIds (multi-role). Requires CanWriteAdmins. Password is hashed; never returned in responses.",
-        "operationId": "CreateAdmin",
+        "summary": "Create role",
+        "description": "Creates a role with name, description, and permission key list. Permission keys must exist in the catalog (ListPermissionCatalog). Requires CanWriteRoles.",
+        "operationId": "CreateRole",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AdminCreateRequest"
+                "$ref": "#/components/schemas/RoleWriteRequest"
               }
             }
           },
@@ -326,7 +326,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminResponse"
+                  "$ref": "#/components/schemas/RoleResponse"
                 }
               }
             }
@@ -334,14 +334,14 @@
         }
       }
     },
-    "/api/admin/admins/pagination": {
+    "/api/admin/roles/pagination": {
       "post": {
         "tags": [
-          "AdminOperators"
+          "AdminRoles"
         ],
-        "summary": "Paginate operators (table query)",
-        "description": "Server-side filter/sort/page over active operators. Body is TableQueryRequest. Returns TableQueryResponse of AdminResponse (includes roleIds).",
-        "operationId": "PaginateAdmins",
+        "summary": "Paginate roles (table query)",
+        "description": "Server-side filter/sort/page over active roles. Body is TableQueryRequest (filters, multiSortMeta, first, rows). Returns TableQueryResponse of RoleResponse.",
+        "operationId": "PaginateRoles",
         "requestBody": {
           "content": {
             "application/json": {
@@ -358,7 +358,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TableQueryResponseOfAdminResponse"
+                  "$ref": "#/components/schemas/TableQueryResponseOfRoleResponse"
                 }
               }
             }
@@ -366,14 +366,14 @@
         }
       }
     },
-    "/api/admin/admins/pagination/archive": {
+    "/api/admin/roles/pagination/archive": {
       "post": {
         "tags": [
-          "AdminOperators"
+          "AdminRoles"
         ],
-        "summary": "Paginate archived operators",
-        "description": "Same table query as PaginateAdmins but only soft-deleted operators. Use RepairAdmin to restore.",
-        "operationId": "PaginateArchivedAdmins",
+        "summary": "Paginate archived roles",
+        "description": "Same table query as PaginateRoles but only soft-deleted (archived) roles. Use RepairRole to restore.",
+        "operationId": "PaginateArchivedRoles",
         "requestBody": {
           "content": {
             "application/json": {
@@ -390,7 +390,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TableQueryResponseOfAdminResponse"
+                  "$ref": "#/components/schemas/TableQueryResponseOfRoleResponse"
                 }
               }
             }
@@ -398,14 +398,14 @@
         }
       }
     },
-    "/api/admin/admins/{id}": {
+    "/api/admin/roles/{id}": {
       "get": {
         "tags": [
-          "AdminOperators"
+          "AdminRoles"
         ],
-        "summary": "Get operator by id",
-        "description": "Returns one active operator including roleIds and roleNames. 404 if missing or archived.",
-        "operationId": "GetAdmin",
+        "summary": "Get role by id",
+        "description": "Returns one active role including permission keys. 404 if missing or archived.",
+        "operationId": "GetRole",
         "parameters": [
           {
             "name": "id",
@@ -423,7 +423,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminResponse"
+                  "$ref": "#/components/schemas/RoleResponse"
                 }
               }
             }
@@ -435,11 +435,11 @@
       },
       "put": {
         "tags": [
-          "AdminOperators"
+          "AdminRoles"
         ],
-        "summary": "Update operator",
-        "description": "Updates display name, email, and roleIds. Does not change password (use SetAdminPassword) or blocked flag (use SetAdminBlocked). 404 if missing or archived.",
-        "operationId": "UpdateAdmin",
+        "summary": "Update role",
+        "description": "Updates name, description, and replaces the role permission set. 404 if the role is missing or archived.",
+        "operationId": "UpdateRole",
         "parameters": [
           {
             "name": "id",
@@ -455,7 +455,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AdminUpdateRequest"
+                "$ref": "#/components/schemas/RoleWriteRequest"
               }
             }
           },
@@ -467,7 +467,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminResponse"
+                  "$ref": "#/components/schemas/RoleResponse"
                 }
               }
             }
@@ -479,11 +479,11 @@
       },
       "delete": {
         "tags": [
-          "AdminOperators"
+          "AdminRoles"
         ],
-        "summary": "Archive (soft-delete) operator",
-        "description": "Soft-deletes the operator and typically revokes sessions. Use RepairAdmin to restore.",
-        "operationId": "DeleteAdmin",
+        "summary": "Archive (soft-delete) role",
+        "description": "Soft-deletes the role. Operators keep UserRole links until reassigned; effective permissions drop for archived roles. Use RepairRole to restore.",
+        "operationId": "DeleteRole",
         "parameters": [
           {
             "name": "id",
@@ -501,7 +501,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminResponse"
+                  "$ref": "#/components/schemas/RoleResponse"
                 }
               }
             }
@@ -512,14 +512,14 @@
         }
       }
     },
-    "/api/admin/admins/archive/{id}": {
+    "/api/admin/roles/archive/{id}": {
       "get": {
         "tags": [
-          "AdminOperators"
+          "AdminRoles"
         ],
-        "summary": "Get archived operator by id",
-        "description": "Returns one soft-deleted operator. 404 if not found in archive.",
-        "operationId": "GetArchivedAdmin",
+        "summary": "Get archived role by id",
+        "description": "Returns one soft-deleted role. 404 if not found in archive.",
+        "operationId": "GetArchivedRole",
         "parameters": [
           {
             "name": "id",
@@ -537,7 +537,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminResponse"
+                  "$ref": "#/components/schemas/RoleResponse"
                 }
               }
             }
@@ -548,14 +548,14 @@
         }
       }
     },
-    "/api/admin/admins/repair/{id}": {
+    "/api/admin/roles/repair/{id}": {
       "get": {
         "tags": [
-          "AdminOperators"
+          "AdminRoles"
         ],
-        "summary": "Restore archived operator",
-        "description": "Clears soft-delete on an archived operator and returns the restored AdminResponse.",
-        "operationId": "RepairAdmin",
+        "summary": "Restore archived role",
+        "description": "Clears soft-delete on an archived role and returns the restored RoleResponse.",
+        "operationId": "RepairRole",
         "parameters": [
           {
             "name": "id",
@@ -573,263 +573,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/admin/admins/{id}/block": {
-      "put": {
-        "tags": [
-          "AdminOperators"
-        ],
-        "summary": "Block or unblock operator",
-        "description": "Sets isBlocked. Blocked operators cannot sign in; existing sessions should be revoked separately if needed.",
-        "operationId": "SetAdminBlocked",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetBlockedRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/admin/admins/{id}/role": {
-      "put": {
-        "tags": [
-          "AdminOperators"
-        ],
-        "summary": "Replace operator roles",
-        "description": "Replaces the operator\u0027s roleIds entirely (multi-role). Body: { roleIds: guid[] }. Effective permissions are the union of assigned roles (\u002B any user permissions).",
-        "operationId": "SetAdminRoles",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetRolesRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/admin/admins/{id}/password": {
-      "put": {
-        "tags": [
-          "AdminOperators"
-        ],
-        "summary": "Set operator password",
-        "description": "Admin-set password reset (hashed). Returns SuccessResponse. Does not return the new password.",
-        "operationId": "SetAdminPassword",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetPasswordRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/admin/admins/{id}/sessions": {
-      "get": {
-        "tags": [
-          "AdminOperators"
-        ],
-        "summary": "List operator refresh sessions",
-        "description": "Lists active/known refresh sessions for the operator (device, created, last used).",
-        "operationId": "ListAdminSessions",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SessionResponse"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "AdminOperators"
-        ],
-        "summary": "Revoke all operator sessions",
-        "description": "Revokes every refresh session for the operator. Returns revoked count.",
-        "operationId": "RevokeAdminSessions",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RevokedCountResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/admin/admins/{id}/sessions/{sessionId}": {
-      "delete": {
-        "tags": [
-          "AdminOperators"
-        ],
-        "summary": "Revoke one operator session",
-        "description": "Revokes a single refresh session by sessionId. 404 if operator or session missing.",
-        "operationId": "RevokeAdminSession",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "sessionId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/RoleResponse"
                 }
               }
             }
@@ -1181,14 +925,152 @@
         }
       }
     },
-    "/api/admin/roles": {
+    "/api/admin/admins/{id}/block": {
+      "put": {
+        "tags": [
+          "AdminOperators"
+        ],
+        "summary": "Block or unblock operator",
+        "description": "Sets isBlocked. Blocked operators cannot sign in; existing sessions should be revoked separately if needed.",
+        "operationId": "SetAdminBlocked",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetBlockedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/admin/admins/{id}/role": {
+      "put": {
+        "tags": [
+          "AdminOperators"
+        ],
+        "summary": "Replace operator roles",
+        "description": "Replaces the operator\u0027s roleIds entirely (multi-role). Body: { roleIds: guid[] }. Effective permissions are the union of assigned roles (\u002B any user permissions).",
+        "operationId": "SetAdminRoles",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetRolesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/admin/admins/{id}/password": {
+      "put": {
+        "tags": [
+          "AdminOperators"
+        ],
+        "summary": "Set operator password",
+        "description": "Admin-set password reset (hashed). Returns SuccessResponse. Does not return the new password.",
+        "operationId": "SetAdminPassword",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/admin/admins": {
       "get": {
         "tags": [
-          "AdminRoles"
+          "AdminOperators"
         ],
-        "summary": "List all roles",
-        "description": "Returns every non-archived role with assigned permission keys. Requires CanReadRoles. Prefer PaginateRoles for table UIs.",
-        "operationId": "ListRoles",
+        "summary": "List all operators",
+        "description": "Returns every non-archived operator with roleIds/roleNames. Requires CanReadAdmins. Prefer PaginateAdmins for table UIs.",
+        "operationId": "ListAdmins",
         "responses": {
           "200": {
             "description": "OK",
@@ -1197,7 +1079,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RoleResponse"
+                    "$ref": "#/components/schemas/AdminResponse"
                   }
                 }
               }
@@ -1207,16 +1089,16 @@
       },
       "post": {
         "tags": [
-          "AdminRoles"
+          "AdminOperators"
         ],
-        "summary": "Create role",
-        "description": "Creates a role with name, description, and permission key list. Permission keys must exist in the catalog (ListPermissionCatalog). Requires CanWriteRoles.",
-        "operationId": "CreateRole",
+        "summary": "Create operator",
+        "description": "Creates an operator with email, display name, password, and roleIds (multi-role). Requires CanWriteAdmins. Password is hashed; never returned in responses.",
+        "operationId": "CreateAdmin",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RoleWriteRequest"
+                "$ref": "#/components/schemas/AdminCreateRequest"
               }
             }
           },
@@ -1228,7 +1110,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoleResponse"
+                  "$ref": "#/components/schemas/AdminResponse"
                 }
               }
             }
@@ -1236,14 +1118,14 @@
         }
       }
     },
-    "/api/admin/roles/pagination": {
+    "/api/admin/admins/pagination": {
       "post": {
         "tags": [
-          "AdminRoles"
+          "AdminOperators"
         ],
-        "summary": "Paginate roles (table query)",
-        "description": "Server-side filter/sort/page over active roles. Body is TableQueryRequest (filters, multiSortMeta, first, rows). Returns TableQueryResponse of RoleResponse.",
-        "operationId": "PaginateRoles",
+        "summary": "Paginate operators (table query)",
+        "description": "Server-side filter/sort/page over active operators. Body is TableQueryRequest. Returns TableQueryResponse of AdminResponse (includes roleIds).",
+        "operationId": "PaginateAdmins",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1260,7 +1142,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TableQueryResponseOfRoleResponse"
+                  "$ref": "#/components/schemas/TableQueryResponseOfAdminResponse"
                 }
               }
             }
@@ -1268,14 +1150,14 @@
         }
       }
     },
-    "/api/admin/roles/pagination/archive": {
+    "/api/admin/admins/pagination/archive": {
       "post": {
         "tags": [
-          "AdminRoles"
+          "AdminOperators"
         ],
-        "summary": "Paginate archived roles",
-        "description": "Same table query as PaginateRoles but only soft-deleted (archived) roles. Use RepairRole to restore.",
-        "operationId": "PaginateArchivedRoles",
+        "summary": "Paginate archived operators",
+        "description": "Same table query as PaginateAdmins but only soft-deleted operators. Use RepairAdmin to restore.",
+        "operationId": "PaginateArchivedAdmins",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1292,7 +1174,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TableQueryResponseOfRoleResponse"
+                  "$ref": "#/components/schemas/TableQueryResponseOfAdminResponse"
                 }
               }
             }
@@ -1300,14 +1182,14 @@
         }
       }
     },
-    "/api/admin/roles/{id}": {
+    "/api/admin/admins/{id}": {
       "get": {
         "tags": [
-          "AdminRoles"
+          "AdminOperators"
         ],
-        "summary": "Get role by id",
-        "description": "Returns one active role including permission keys. 404 if missing or archived.",
-        "operationId": "GetRole",
+        "summary": "Get operator by id",
+        "description": "Returns one active operator including roleIds and roleNames. 404 if missing or archived.",
+        "operationId": "GetAdmin",
         "parameters": [
           {
             "name": "id",
@@ -1325,7 +1207,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoleResponse"
+                  "$ref": "#/components/schemas/AdminResponse"
                 }
               }
             }
@@ -1337,11 +1219,11 @@
       },
       "put": {
         "tags": [
-          "AdminRoles"
+          "AdminOperators"
         ],
-        "summary": "Update role",
-        "description": "Updates name, description, and replaces the role permission set. 404 if the role is missing or archived.",
-        "operationId": "UpdateRole",
+        "summary": "Update operator",
+        "description": "Updates display name, email, and roleIds. Does not change password (use SetAdminPassword) or blocked flag (use SetAdminBlocked). 404 if missing or archived.",
+        "operationId": "UpdateAdmin",
         "parameters": [
           {
             "name": "id",
@@ -1357,7 +1239,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RoleWriteRequest"
+                "$ref": "#/components/schemas/AdminUpdateRequest"
               }
             }
           },
@@ -1369,7 +1251,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoleResponse"
+                  "$ref": "#/components/schemas/AdminResponse"
                 }
               }
             }
@@ -1381,11 +1263,11 @@
       },
       "delete": {
         "tags": [
-          "AdminRoles"
+          "AdminOperators"
         ],
-        "summary": "Archive (soft-delete) role",
-        "description": "Soft-deletes the role. Operators keep UserRole links until reassigned; effective permissions drop for archived roles. Use RepairRole to restore.",
-        "operationId": "DeleteRole",
+        "summary": "Archive (soft-delete) operator",
+        "description": "Soft-deletes the operator and typically revokes sessions. Use RepairAdmin to restore.",
+        "operationId": "DeleteAdmin",
         "parameters": [
           {
             "name": "id",
@@ -1403,7 +1285,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoleResponse"
+                  "$ref": "#/components/schemas/AdminResponse"
                 }
               }
             }
@@ -1414,14 +1296,14 @@
         }
       }
     },
-    "/api/admin/roles/archive/{id}": {
+    "/api/admin/admins/archive/{id}": {
       "get": {
         "tags": [
-          "AdminRoles"
+          "AdminOperators"
         ],
-        "summary": "Get archived role by id",
-        "description": "Returns one soft-deleted role. 404 if not found in archive.",
-        "operationId": "GetArchivedRole",
+        "summary": "Get archived operator by id",
+        "description": "Returns one soft-deleted operator. 404 if not found in archive.",
+        "operationId": "GetArchivedAdmin",
         "parameters": [
           {
             "name": "id",
@@ -1439,7 +1321,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoleResponse"
+                  "$ref": "#/components/schemas/AdminResponse"
                 }
               }
             }
@@ -1450,14 +1332,14 @@
         }
       }
     },
-    "/api/admin/roles/repair/{id}": {
+    "/api/admin/admins/repair/{id}": {
       "get": {
         "tags": [
-          "AdminRoles"
+          "AdminOperators"
         ],
-        "summary": "Restore archived role",
-        "description": "Clears soft-delete on an archived role and returns the restored RoleResponse.",
-        "operationId": "RepairRole",
+        "summary": "Restore archived operator",
+        "description": "Clears soft-delete on an archived operator and returns the restored AdminResponse.",
+        "operationId": "RepairAdmin",
         "parameters": [
           {
             "name": "id",
@@ -1475,7 +1357,125 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoleResponse"
+                  "$ref": "#/components/schemas/AdminResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/admin/admins/{id}/sessions": {
+      "get": {
+        "tags": [
+          "AdminOperators"
+        ],
+        "summary": "List operator refresh sessions",
+        "description": "Lists active/known refresh sessions for the operator (device, created, last used).",
+        "operationId": "ListAdminSessions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminOperators"
+        ],
+        "summary": "Revoke all operator sessions",
+        "description": "Revokes every refresh session for the operator. Returns revoked count.",
+        "operationId": "RevokeAdminSessions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokedCountResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/admin/admins/{id}/sessions/{sessionId}": {
+      "delete": {
+        "tags": [
+          "AdminOperators"
+        ],
+        "summary": "Revoke one operator session",
+        "description": "Revokes a single refresh session by sessionId. 404 if operator or session missing.",
+        "operationId": "RevokeAdminSession",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
                 }
               }
             }
@@ -2333,10 +2333,10 @@
       "name": "OperatorAuth"
     },
     {
-      "name": "AdminOperators"
+      "name": "AdminClients"
     },
     {
-      "name": "AdminClients"
+      "name": "AdminOperators"
     }
   ]
 }

@@ -49,6 +49,54 @@ import { apiHttp } from '../../api-http';
 export class AdminOperatorsService {
   private readonly http = inject(HttpClient);
 /**
+ * Sets isBlocked. Blocked operators cannot sign in; existing sessions should be revoked separately if needed.
+ * @summary Block or unblock operator
+ */
+ setAdminBlocked<TData = AdminResponse>(
+    id: string,
+    setBlockedRequest: SetBlockedRequest,
+    ) {
+      return apiHttp<TData>(
+      {url: `/api/admin/admins/${id}/block`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: setBlockedRequest
+    },
+      this.http,
+      );
+    }
+  /**
+ * Replaces the operator's roleIds entirely (multi-role). Body: { roleIds: guid[] }. Effective permissions are the union of assigned roles (+ any user permissions).
+ * @summary Replace operator roles
+ */
+ setAdminRoles<TData = AdminResponse>(
+    id: string,
+    setRolesRequest: SetRolesRequest,
+    ) {
+      return apiHttp<TData>(
+      {url: `/api/admin/admins/${id}/role`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: setRolesRequest
+    },
+      this.http,
+      );
+    }
+  /**
+ * Admin-set password reset (hashed). Returns SuccessResponse. Does not return the new password.
+ * @summary Set operator password
+ */
+ setAdminPassword<TData = SuccessResponse>(
+    id: string,
+    setPasswordRequest: SetPasswordRequest,
+    ) {
+      return apiHttp<TData>(
+      {url: `/api/admin/admins/${id}/password`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: setPasswordRequest
+    },
+      this.http,
+      );
+    }
+  /**
  * Returns every non-archived operator with roleIds/roleNames. Requires CanReadAdmins. Prefer PaginateAdmins for table UIs.
  * @summary List all operators
  */
@@ -175,54 +223,6 @@ export class AdminOperatorsService {
       );
     }
   /**
- * Sets isBlocked. Blocked operators cannot sign in; existing sessions should be revoked separately if needed.
- * @summary Block or unblock operator
- */
- setAdminBlocked<TData = AdminResponse>(
-    id: string,
-    setBlockedRequest: SetBlockedRequest,
-    ) {
-      return apiHttp<TData>(
-      {url: `/api/admin/admins/${id}/block`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: setBlockedRequest
-    },
-      this.http,
-      );
-    }
-  /**
- * Replaces the operator's roleIds entirely (multi-role). Body: { roleIds: guid[] }. Effective permissions are the union of assigned roles (+ any user permissions).
- * @summary Replace operator roles
- */
- setAdminRoles<TData = AdminResponse>(
-    id: string,
-    setRolesRequest: SetRolesRequest,
-    ) {
-      return apiHttp<TData>(
-      {url: `/api/admin/admins/${id}/role`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: setRolesRequest
-    },
-      this.http,
-      );
-    }
-  /**
- * Admin-set password reset (hashed). Returns SuccessResponse. Does not return the new password.
- * @summary Set operator password
- */
- setAdminPassword<TData = SuccessResponse>(
-    id: string,
-    setPasswordRequest: SetPasswordRequest,
-    ) {
-      return apiHttp<TData>(
-      {url: `/api/admin/admins/${id}/password`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: setPasswordRequest
-    },
-      this.http,
-      );
-    }
-  /**
  * Lists active/known refresh sessions for the operator (device, created, last used).
  * @summary List operator refresh sessions
  */
@@ -264,6 +264,9 @@ export class AdminOperatorsService {
     }
   };
 
+export type SetAdminBlockedClientResult = NonNullable<AdminResponse>
+export type SetAdminRolesClientResult = NonNullable<AdminResponse>
+export type SetAdminPasswordClientResult = NonNullable<SuccessResponse>
 export type ListAdminsClientResult = NonNullable<AdminResponse[]>
 export type CreateAdminClientResult = NonNullable<AdminResponse>
 export type PaginateAdminsClientResult = NonNullable<TableQueryResponseOfAdminResponse>
@@ -273,9 +276,6 @@ export type UpdateAdminClientResult = NonNullable<AdminResponse>
 export type DeleteAdminClientResult = NonNullable<AdminResponse>
 export type GetArchivedAdminClientResult = NonNullable<AdminResponse>
 export type RepairAdminClientResult = NonNullable<AdminResponse>
-export type SetAdminBlockedClientResult = NonNullable<AdminResponse>
-export type SetAdminRolesClientResult = NonNullable<AdminResponse>
-export type SetAdminPasswordClientResult = NonNullable<SuccessResponse>
 export type ListAdminSessionsClientResult = NonNullable<SessionResponse[]>
 export type RevokeAdminSessionsClientResult = NonNullable<RevokedCountResponse>
 export type RevokeAdminSessionClientResult = NonNullable<SuccessResponse>
