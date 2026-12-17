@@ -10,7 +10,7 @@ using iM.SSO.Api.Features.Admin.Roles.PaginateRoles;
 using iM.SSO.Api.Features.Admin.Roles.RepairRole;
 using iM.SSO.Api.Features.Admin.Roles.UpdateRole;
 
-namespace iM.SSO.Api.Features.Admin;
+namespace iM.SSO.Api.Features.Admin.Roles;
 
 public sealed class RolesEndpoints : IEndpointGroup
 {

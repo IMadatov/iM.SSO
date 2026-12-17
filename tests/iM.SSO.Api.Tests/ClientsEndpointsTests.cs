@@ -137,6 +137,8 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
             requestsPerSecond = 10,
         });
         Assert.Equal(HttpStatusCode.BadRequest, emptyRedirects.StatusCode);
+        using var emptyDoc = await JsonDocument.ParseAsync(await emptyRedirects.Content.ReadAsStreamAsync());
+        Assert.Equal("At least one redirect URI is required.", emptyDoc.RootElement.GetProperty("error").GetString());
 
         var fragmentUri = await client.PostAsJsonAsync("/api/admin/clients", new
         {
@@ -145,6 +147,10 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
             requestsPerSecond = 10,
         });
         Assert.Equal(HttpStatusCode.BadRequest, fragmentUri.StatusCode);
+        using var fragmentDoc = await JsonDocument.ParseAsync(await fragmentUri.Content.ReadAsStreamAsync());
+        Assert.Equal(
+            "Redirect URI must not contain a fragment: https://example.com/cb#frag",
+            fragmentDoc.RootElement.GetProperty("error").GetString());
 
         var zeroRps = await client.PostAsJsonAsync("/api/admin/clients", new
         {
@@ -153,6 +159,8 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
             requestsPerSecond = 0,
         });
         Assert.Equal(HttpStatusCode.BadRequest, zeroRps.StatusCode);
+        using var rpsDoc = await JsonDocument.ParseAsync(await zeroRps.Content.ReadAsStreamAsync());
+        Assert.Equal("Requests per second must be at least 1.", rpsDoc.RootElement.GetProperty("error").GetString());
 
         var first = await client.PostAsJsonAsync("/api/admin/clients", new
         {
@@ -176,6 +184,52 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
         Assert.StartsWith(ClientIdGenerator.Prefix, firstId);
         Assert.StartsWith(ClientIdGenerator.Prefix, secondId);
         Assert.NotEqual(firstId, secondId);
+    }
+
+    [Fact]
+    public async Task Clients_contract_errors_and_missing_ids()
+    {
+        var client = await CreateAuthedClientAsync();
+
+        var blankName = await client.PostAsJsonAsync("/api/admin/clients", new
+        {
+            name = "  ",
+            redirectUris = new[] { "https://example.com/callback" },
+            requestsPerSecond = 10,
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, blankName.StatusCode);
+        using var blankDoc = await JsonDocument.ParseAsync(await blankName.Content.ReadAsStreamAsync());
+        Assert.Equal("Name is required.", blankDoc.RootElement.GetProperty("error").GetString());
+
+        var emptyRedirects = await client.PostAsJsonAsync("/api/admin/clients", new
+        {
+            name = "Bad",
+            redirectUris = Array.Empty<string>(),
+            requestsPerSecond = 10,
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, emptyRedirects.StatusCode);
+        using var emptyDoc = await JsonDocument.ParseAsync(await emptyRedirects.Content.ReadAsStreamAsync());
+        Assert.Equal("At least one redirect URI is required.", emptyDoc.RootElement.GetProperty("error").GetString());
+
+        var zeroRps = await client.PostAsJsonAsync("/api/admin/clients", new
+        {
+            name = "Bad",
+            redirectUris = new[] { "https://example.com/callback" },
+            requestsPerSecond = 0,
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, zeroRps.StatusCode);
+        using var rpsDoc = await JsonDocument.ParseAsync(await zeroRps.Content.ReadAsStreamAsync());
+        Assert.Equal("Requests per second must be at least 1.", rpsDoc.RootElement.GetProperty("error").GetString());
+
+        var missingId = Guid.NewGuid();
+        var missingGet = await client.GetAsync($"/api/admin/clients/{missingId}");
+        Assert.Equal(HttpStatusCode.NotFound, missingGet.StatusCode);
+
+        var missingUpdate = await client.PutAsJsonAsync($"/api/admin/clients/{missingId}", new { name = "Nope" });
+        Assert.Equal(HttpStatusCode.NotFound, missingUpdate.StatusCode);
+
+        var missingRotate = await client.PostAsync($"/api/admin/clients/{missingId}/rotate-secret", null);
+        Assert.Equal(HttpStatusCode.NotFound, missingRotate.StatusCode);
     }
 
     [Fact]
