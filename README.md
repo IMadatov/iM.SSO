@@ -63,7 +63,7 @@ iM.SSO.slnx
 └── tests/iM.SSO.Api.Tests
 ```
 
-Auth, EndUsers, Roles, Admins, and Clients use vertical slices. Clients uses one file per use case. Local AppHost still migrates and seeds. Migrator applies migrations only.
+Auth, EndUsers, Roles, Admins, and Clients use vertical slices with one file per use case. Local AppHost still migrates and seeds. Migrator applies migrations only.
 
 ## API docs (Development)
 

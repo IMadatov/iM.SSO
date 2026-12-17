@@ -1,5 +1,4 @@
 using iM.SSO.Api.Common.Extensions;
-using iM.SSO.Api.Features.EndUsers.Register;
 
 namespace iM.SSO.Api.Features.EndUsers;
 

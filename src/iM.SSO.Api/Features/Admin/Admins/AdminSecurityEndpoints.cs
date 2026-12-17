@@ -1,0 +1,14 @@
+using iM.SSO.Api.Common.Extensions;
+
+namespace iM.SSO.Api.Features.Admin.Admins;
+
+public sealed class AdminSecurityEndpoints : IEndpointGroup
+{
+    public void Map(IEndpointRouteBuilder app)
+    {
+        var group = app.MapGroup("/api/admin/admins").WithTags("AdminOperators");
+        SetAdminBlockedEndpoint.Map(group);
+        SetAdminRolesEndpoint.Map(group);
+        SetAdminPasswordEndpoint.Map(group);
+    }
+}

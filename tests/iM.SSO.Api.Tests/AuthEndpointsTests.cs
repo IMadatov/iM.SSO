@@ -6,7 +6,6 @@ using iM.SSO.Infrastructure.Persistence;
 using iM.SSO.Infrastructure.Persistence.Entities;
 using iM.SSO.Shared.Auth;
 using iM.SSO.Api.Features.Auth;
-using iM.SSO.Api.Features.Auth.Me;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
