@@ -1,4 +1,4 @@
-using iM.SSO.Api.Common.Identity;
+using iM.SSO.Shared.Auth;
 
 namespace iM.SSO.Api.Tests;
 

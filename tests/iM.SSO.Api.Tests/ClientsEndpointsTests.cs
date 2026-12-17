@@ -2,10 +2,10 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using iM.SSO.Api.Common.Identity;
-using iM.SSO.Api.Common.Persistence;
-using iM.SSO.Api.Common.Persistence.Entities;
-using iM.SSO.Api.Common.Security;
+using iM.SSO.Infrastructure.Persistence;
+using iM.SSO.Infrastructure.Persistence.Entities;
+using iM.SSO.Infrastructure.Security;
+using iM.SSO.Shared.Auth;
 using iM.SSO.Api.Features.Auth;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
@@ -129,7 +129,6 @@ public sealed class ClientsEndpointsTests : IClassFixture<AuthWebApplicationFact
     public async Task Clients_validation_returns_400()
     {
         var client = await CreateAuthedClientAsync();
-        var suffix = Guid.NewGuid().ToString("N")[..8];
 
         var emptyRedirects = await client.PostAsJsonAsync("/api/admin/clients", new
         {

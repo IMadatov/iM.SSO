@@ -51,13 +51,19 @@ npm start
 
 ```
 iM.SSO.slnx
+├── Directory.Build.props
+├── src/iM.SSO.Api              # HTTP host, Features
+├── src/iM.SSO.Infrastructure   # EF, cache, tokens
+├── src/iM.SSO.Shared           # permissions, error keys
+├── src/iM.SSO.Migrator         # CI EF migrations
 ├── src/iM.SSO.AppHost          # Aspire orchestrator (dev)
 ├── src/iM.SSO.ServiceDefaults  # health, OTEL, resilience
-├── src/iM.SSO.Api              # API host
 ├── src/iM.SSO.Web              # Fuse admin UI (Angular; not in .slnx)
 ├── src/iM.SSO.Auth             # End-user Auth UI (Angular; not in .slnx)
 └── tests/iM.SSO.Api.Tests
 ```
+
+Auth uses Endpoint → Handler slices; Admin and EndUsers still use endpoint groups until the next pass. Local AppHost still migrates and seeds. Migrator applies migrations only.
 
 ## API docs (Development)
 

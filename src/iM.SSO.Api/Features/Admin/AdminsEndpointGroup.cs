@@ -1,9 +1,9 @@
+using iM.SSO.Api.Auth;
 using iM.SSO.Api.Common.Extensions;
-using iM.SSO.Api.Common.Identity;
-using iM.SSO.Api.Common.Persistence;
-using iM.SSO.Api.Common.Persistence.Entities;
 using iM.SSO.Api.Common.Queryable;
-using iM.SSO.Api.Common.Security;
+using iM.SSO.Infrastructure.Persistence;
+using iM.SSO.Infrastructure.Persistence.Entities;
+using iM.SSO.Infrastructure.Security;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -638,7 +638,7 @@ public sealed class AdminsEndpointGroup : IEndpointGroup
     private static AdminResponse ToResponse(User user)
     {
         var roles = user.UserRoles
-            .Where(ur => ur.Role is not null && !ur.Role.IsDeleted)
+            .Where(ur => ur.Role is { IsDeleted: false })
             .Select(ur => ur.Role)
             .OrderBy(r => r.Name)
             .ToArray();

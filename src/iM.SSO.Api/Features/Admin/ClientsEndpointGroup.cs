@@ -1,9 +1,9 @@
+using iM.SSO.Api.Auth;
 using iM.SSO.Api.Common.Extensions;
-using iM.SSO.Api.Common.Identity;
-using iM.SSO.Api.Common.Persistence;
-using iM.SSO.Api.Common.Persistence.Entities;
 using iM.SSO.Api.Common.Queryable;
-using iM.SSO.Api.Common.Security;
+using iM.SSO.Infrastructure.Persistence;
+using iM.SSO.Infrastructure.Persistence.Entities;
+using iM.SSO.Infrastructure.Security;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -271,7 +271,7 @@ public sealed class ClientsEndpointGroup : IEndpointGroup
             client.RedirectUris = redirectUris;
         }
 
-        if (request.RequestsPerSecond is int rps)
+        if (request.RequestsPerSecond is { } rps)
         {
             if (!TryValidateRps(rps, out var rpsError))
             {
@@ -281,7 +281,7 @@ public sealed class ClientsEndpointGroup : IEndpointGroup
             client.RequestsPerSecond = rps;
         }
 
-        if (request.IsEnabled is bool isEnabled)
+        if (request.IsEnabled is { } isEnabled)
         {
             client.IsEnabled = isEnabled;
         }

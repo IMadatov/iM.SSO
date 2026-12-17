@@ -1,5 +1,5 @@
-using iM.SSO.Api.Common.Persistence;
-using iM.SSO.Api.Common.Persistence.Interceptors;
+using iM.SSO.Infrastructure.Persistence;
+using iM.SSO.Infrastructure.Persistence.Interceptors;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;

@@ -1,6 +1,6 @@
-using iM.SSO.Api.Common.Persistence;
-using iM.SSO.Api.Common.Persistence.Entities;
-using iM.SSO.Api.Common.Persistence.Interceptors;
+using iM.SSO.Infrastructure.Persistence;
+using iM.SSO.Infrastructure.Persistence.Entities;
+using iM.SSO.Infrastructure.Persistence.Interceptors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;

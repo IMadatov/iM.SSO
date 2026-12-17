@@ -1,6 +1,7 @@
-using iM.SSO.Api.Common.Identity;
-using iM.SSO.Api.Common.Persistence;
-using iM.SSO.Api.Common.Persistence.Entities;
+using iM.SSO.Infrastructure.Identity;
+using iM.SSO.Infrastructure.Persistence;
+using iM.SSO.Infrastructure.Persistence.Entities;
+using iM.SSO.Shared.Auth;
 using Microsoft.EntityFrameworkCore;
 
 namespace iM.SSO.Api.Tests;

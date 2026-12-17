@@ -1,5 +1,4 @@
-using iM.SSO.Api.Common.Caching;
-using Microsoft.Extensions.Caching.Hybrid;
+using iM.SSO.Infrastructure.Caching;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;

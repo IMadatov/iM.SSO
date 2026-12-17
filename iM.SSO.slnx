@@ -1,6 +1,9 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/iM.SSO.Api/iM.SSO.Api.csproj" />
+    <Project Path="src/iM.SSO.Infrastructure/iM.SSO.Infrastructure.csproj" />
+    <Project Path="src/iM.SSO.Shared/iM.SSO.Shared.csproj" />
+    <Project Path="src/iM.SSO.Migrator/iM.SSO.Migrator.csproj" />
     <Project Path="src/iM.SSO.AppHost/iM.SSO.AppHost.csproj" />
     <Project Path="src/iM.SSO.ServiceDefaults/iM.SSO.ServiceDefaults.csproj" />
   </Folder>

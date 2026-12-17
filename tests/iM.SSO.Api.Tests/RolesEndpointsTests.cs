@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using iM.SSO.Api.Common.Identity;
+using iM.SSO.Shared.Auth;
 using iM.SSO.Api.Features.Auth;
 
 namespace iM.SSO.Api.Tests;

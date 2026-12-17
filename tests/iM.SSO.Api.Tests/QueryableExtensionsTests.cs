@@ -102,6 +102,7 @@ public sealed class QueryableExtensionsTests
 
         Assert.Single(result);
         Assert.Equal(2, result[0].Id);
+        Assert.Null(result[0].Score);
     }
 
     [Fact]

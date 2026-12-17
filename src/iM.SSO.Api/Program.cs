@@ -1,15 +1,12 @@
 using System.Security.Claims;
 using System.Text;
-using iM.SSO.Api.Common.Caching;
+using iM.SSO.Api.Auth;
 using iM.SSO.Api.Common.Extensions;
-using iM.SSO.Api.Common.Identity;
-using iM.SSO.Api.Common.Persistence;
-using iM.SSO.Api.Common.Persistence.Entities;
-using iM.SSO.Api.Common.Persistence.Interceptors;
-using iM.SSO.Api.Common.Security;
+using iM.SSO.Api.Extensions;
+using iM.SSO.Infrastructure;
+using iM.SSO.Infrastructure.Persistence;
+using iM.SSO.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -37,10 +34,7 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<AuditSaveChangesInterceptor>();
-builder.Services.AddSingleton<IDbContextOptionsConfiguration<AppDbContext>, AuditInterceptorDbContextConfiguration>();
+builder.Services.AddApiFeatures();
 
 builder.AddNpgsqlDbContext<AppDbContext>("sso-db");
 
@@ -53,14 +47,9 @@ builder.Services.AddHybridCache(options =>
         LocalCacheExpiration = TimeSpan.FromMinutes(2),
     };
 });
-builder.Services.AddSingleton<ICacheManager, CacheManager>();
+builder.Services.AddInfrastructure();
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
-builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
-builder.Services.AddSingleton<IPasswordHasher<ApplicationClient>, PasswordHasher<ApplicationClient>>();
-builder.Services.AddSingleton<IPasswordHasher<EndUser>, PasswordHasher<EndUser>>();
-builder.Services.AddScoped<IPermissionResolver, PermissionResolver>();
-builder.Services.AddScoped<IOperatorTokenService, OperatorTokenService>();
 
 var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
 if (string.IsNullOrWhiteSpace(jwt.SigningKey) || jwt.SigningKey.Length < 32)

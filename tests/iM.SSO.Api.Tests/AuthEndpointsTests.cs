@@ -2,10 +2,11 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using iM.SSO.Api.Common.Identity;
-using iM.SSO.Api.Common.Persistence;
-using iM.SSO.Api.Common.Persistence.Entities;
+using iM.SSO.Infrastructure.Persistence;
+using iM.SSO.Infrastructure.Persistence.Entities;
+using iM.SSO.Shared.Auth;
 using iM.SSO.Api.Features.Auth;
+using iM.SSO.Api.Features.Auth.Me;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -36,6 +37,19 @@ public sealed class AuthEndpointsTests : IClassFixture<AuthWebApplicationFactory
         Assert.Equal(JsonValueKind.Number, root.GetProperty("expiresIn").ValueKind);
         Assert.False(root.TryGetProperty("user", out _));
         Assert.Equal(3, root.EnumerateObject().Count());
+    }
+
+    [Fact]
+    public async Task SignIn_blank_email_and_password_returns_401()
+    {
+        var client = _factory.CreateClient();
+        var response = await client.PostAsJsonAsync("/api/auth/sign-in", new
+        {
+            email = "",
+            password = "",
+        });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
@@ -147,5 +161,36 @@ public sealed class AuthEndpointsTests : IClassFixture<AuthWebApplicationFactory
 
         var refresh = await client.PostAsJsonAsync("/api/auth/refresh", new { refreshToken = tokens.RefreshToken });
         Assert.Equal(HttpStatusCode.Unauthorized, refresh.StatusCode);
+    }
+
+    [Fact]
+    public async Task ForgotPassword_empty_email_returns_200()
+    {
+        var client = _factory.CreateClient();
+        var response = await client.PostAsJsonAsync("/api/auth/forgot-password", new { email = "" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ResetPassword_returns_501()
+    {
+        var client = _factory.CreateClient();
+        var response = await client.PostAsJsonAsync("/api/auth/reset-password", new
+        {
+            token = "token",
+            password = "Qwerty123$",
+        });
+
+        Assert.Equal(HttpStatusCode.NotImplemented, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task SignOut_without_bearer_returns_401()
+    {
+        var client = _factory.CreateClient();
+        var response = await client.PostAsync("/api/auth/sign-out", null);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 }

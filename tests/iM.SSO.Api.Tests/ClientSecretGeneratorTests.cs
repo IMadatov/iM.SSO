@@ -1,4 +1,4 @@
-using iM.SSO.Api.Common.Security;
+using iM.SSO.Infrastructure.Security;
 
 namespace iM.SSO.Api.Tests;
 

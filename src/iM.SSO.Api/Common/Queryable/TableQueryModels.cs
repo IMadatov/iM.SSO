@@ -62,7 +62,6 @@ public sealed class TableFilterValue
                 JsonValueKind.String => element.GetString(),
                 JsonValueKind.True => "true",
                 JsonValueKind.False => "false",
-                JsonValueKind.Number => element.GetRawText(),
                 _ => element.GetRawText(),
             };
         }

@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using iM.SSO.Api.Common.Persistence;
-using iM.SSO.Api.Common.Persistence.Entities;
+using iM.SSO.Infrastructure.Persistence;
+using iM.SSO.Infrastructure.Persistence.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,7 +12,6 @@ namespace iM.SSO.Api.Tests;
 public sealed class EndUserRegistrationTests : IClassFixture<AuthWebApplicationFactory>
 {
     private readonly AuthWebApplicationFactory _factory;
-    private readonly JsonSerializerOptions _json = new() { PropertyNameCaseInsensitive = true };
 
     public EndUserRegistrationTests(AuthWebApplicationFactory factory) => _factory = factory;
 
