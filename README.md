@@ -89,7 +89,7 @@ Admin UI `AuthService` still expects embedded `user` on token responses — adap
 
 ### End-users
 
-- Tables `end_users` and `end_user_sign_in_logs` exist. No seed. End-user registration and sign-in are not implemented yet. Operators stay on `/api/auth/*`.
+- Tables `end_users` and `end_user_sign_in_logs` exist. No seed. `POST /api/end-users/register` creates an end-user. End-user sign-in is not implemented yet. Operators stay on `/api/auth/*`. Auth UI remains mock.
 
 ### Queryable usage (VSA)
 

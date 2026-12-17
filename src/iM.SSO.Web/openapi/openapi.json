@@ -36,6 +36,44 @@
         }
       }
     },
+    "/api/end-users/register": {
+      "post": {
+        "tags": [
+          "EndUsers"
+        ],
+        "summary": "Register a department end-user",
+        "description": "Creates an end-user account. Anonymous. Returns id, username, email, and display name. Does not sign in or issue tokens. 400 if the payload is invalid. 409 if username or email is taken.",
+        "operationId": "RegisterEndUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndUserRegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndUserRegisterResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
     "/api/auth/sign-in": {
       "post": {
         "tags": [
@@ -1725,6 +1763,65 @@
           }
         }
       },
+      "EndUserRegisterRequest": {
+        "required": [
+          "userName",
+          "email",
+          "password",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "EndUserRegisterResponse": {
+        "required": [
+          "id",
+          "userName",
+          "email",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        }
+      },
       "ForgotPasswordRequest": {
         "required": [
           "email"
@@ -2228,6 +2325,9 @@
   "tags": [
     {
       "name": "AdminRoles"
+    },
+    {
+      "name": "EndUsers"
     },
     {
       "name": "OperatorAuth"
