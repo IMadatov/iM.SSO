@@ -7,6 +7,7 @@ using iM.SSO.Api.Features.Auth.ResetPassword;
 using iM.SSO.Api.Features.Auth.SignIn;
 using iM.SSO.Api.Features.Auth.SignInWithToken;
 using iM.SSO.Api.Features.Auth.SignOut;
+using iM.SSO.Api.Features.EndUsers.Register;
 
 namespace iM.SSO.Api.Extensions;
 
@@ -24,6 +25,7 @@ public static class FeatureServiceExtensions
         services.AddScoped<MeHandler>();
         services.AddScoped<ForgotPasswordHandler>();
         services.AddScoped<ResetPasswordHandler>();
+        services.AddScoped<RegisterHandler>();
         return services;
     }
 }

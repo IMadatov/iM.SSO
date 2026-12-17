@@ -63,7 +63,7 @@ iM.SSO.slnx
 └── tests/iM.SSO.Api.Tests
 ```
 
-Auth uses Endpoint → Handler slices; Admin and EndUsers still use endpoint groups until the next pass. Local AppHost still migrates and seeds. Migrator applies migrations only.
+Auth and EndUsers use Endpoint → Handler slices; Admin still uses endpoint groups until the next pass. Local AppHost still migrates and seeds. Migrator applies migrations only.
 
 ## API docs (Development)
 
