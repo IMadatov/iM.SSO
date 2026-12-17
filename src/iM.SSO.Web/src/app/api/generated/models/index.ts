@@ -24,6 +24,8 @@ export * from './jsonElement';
 export * from './meResponse';
 export * from './permissionGroup';
 export * from './refreshRequest';
+export * from './registerRequest';
+export * from './registerResponse';
 export * from './resetPasswordRequest';
 export * from './revokedCountResponse';
 export * from './roleResponse';
