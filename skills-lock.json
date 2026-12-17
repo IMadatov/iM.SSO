@@ -1,0 +1,14 @@
+{
+  "skills": {
+    "vertical-slice": {
+      "commit": "53be8d9fe058ecbd37c9bbc0f34ec2868a67bc75",
+      "computedHash": "644713975fd8ca9292c9d0b5d612618fc385c2f50808c59f8297c59163583f71",
+      "installMode": "copy",
+      "ref": "v0.11.0",
+      "skillPath": "skills/vertical-slice/SKILL.md",
+      "source": "codewithmukesh/dotnet-agent-kit",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
