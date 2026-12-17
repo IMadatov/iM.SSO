@@ -1,15 +1,5 @@
 namespace iM.SSO.Api.Features.Admin;
 
-public sealed record RoleResponse(
-    string Id,
-    string Name,
-    IReadOnlyList<string> Permissions,
-    DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt,
-    DateTimeOffset? DeletedAt);
-
-public sealed record RoleWriteRequest(string Name, IReadOnlyList<string>? Permissions);
-
 public sealed record RoleSummary(string Id, string Name);
 
 public sealed record AdminResponse(

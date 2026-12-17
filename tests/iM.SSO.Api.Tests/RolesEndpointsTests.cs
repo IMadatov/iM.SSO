@@ -46,6 +46,29 @@ public sealed class RolesEndpointsTests : IClassFixture<AuthWebApplicationFactor
             permissions = new[] { "not.real" },
         });
         Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+        using var badDoc = await JsonDocument.ParseAsync(await bad.Content.ReadAsStreamAsync());
+        Assert.Equal("Unknown permission: not.real", badDoc.RootElement.GetProperty("error").GetString());
+
+        var blank = await client.PostAsJsonAsync("/api/admin/roles", new
+        {
+            name = "  ",
+            permissions = Array.Empty<string>(),
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, blank.StatusCode);
+        using var blankDoc = await JsonDocument.ParseAsync(await blank.Content.ReadAsStreamAsync());
+        Assert.Equal("Name is required.", blankDoc.RootElement.GetProperty("error").GetString());
+
+        var duplicate = await client.PostAsJsonAsync("/api/admin/roles", new
+        {
+            name = "Editors",
+            permissions = new[] { Permissions.EventsRead },
+        });
+        Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
+        using var duplicateDoc = await JsonDocument.ParseAsync(await duplicate.Content.ReadAsStreamAsync());
+        Assert.Equal("Role name already exists.", duplicateDoc.RootElement.GetProperty("error").GetString());
+
+        var missing = await client.GetAsync($"/api/admin/roles/{Guid.NewGuid()}");
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
     private async Task<HttpClient> CreateAuthedClientAsync()

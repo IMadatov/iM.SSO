@@ -1,5 +1,15 @@
 using FluentValidation;
 using iM.SSO.Api.Auth;
+using iM.SSO.Api.Features.Admin.Roles.CreateRole;
+using iM.SSO.Api.Features.Admin.Roles.DeleteRole;
+using iM.SSO.Api.Features.Admin.Roles.GetArchivedRole;
+using iM.SSO.Api.Features.Admin.Roles.GetRole;
+using iM.SSO.Api.Features.Admin.Roles.ListPermissionCatalog;
+using iM.SSO.Api.Features.Admin.Roles.ListRoles;
+using iM.SSO.Api.Features.Admin.Roles.PaginateArchivedRoles;
+using iM.SSO.Api.Features.Admin.Roles.PaginateRoles;
+using iM.SSO.Api.Features.Admin.Roles.RepairRole;
+using iM.SSO.Api.Features.Admin.Roles.UpdateRole;
 using iM.SSO.Api.Features.Auth.ForgotPassword;
 using iM.SSO.Api.Features.Auth.Me;
 using iM.SSO.Api.Features.Auth.Refresh;
@@ -26,6 +36,16 @@ public static class FeatureServiceExtensions
         services.AddScoped<ForgotPasswordHandler>();
         services.AddScoped<ResetPasswordHandler>();
         services.AddScoped<RegisterHandler>();
+        services.AddScoped<ListRolesHandler>();
+        services.AddScoped<PaginateRolesHandler>();
+        services.AddScoped<PaginateArchivedRolesHandler>();
+        services.AddScoped<GetRoleHandler>();
+        services.AddScoped<GetArchivedRoleHandler>();
+        services.AddScoped<CreateRoleHandler>();
+        services.AddScoped<UpdateRoleHandler>();
+        services.AddScoped<DeleteRoleHandler>();
+        services.AddScoped<RepairRoleHandler>();
+        services.AddScoped<ListPermissionCatalogHandler>();
         return services;
     }
 }
