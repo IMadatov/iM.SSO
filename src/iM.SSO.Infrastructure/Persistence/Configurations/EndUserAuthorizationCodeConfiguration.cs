@@ -18,6 +18,7 @@ public sealed class EndUserAuthorizationCodeConfiguration : IEntityTypeConfigura
         builder.Property(x => x.RedirectUri).HasMaxLength(2048).IsRequired();
         builder.Property(x => x.CreatedAt).IsRequired();
         builder.Property(x => x.ExpiresAt).IsRequired();
+        builder.Property(x => x.ConsumedAt).IsConcurrencyToken();
 
         builder.HasIndex(x => x.EndUserId);
 

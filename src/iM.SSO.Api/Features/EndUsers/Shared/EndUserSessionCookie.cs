@@ -15,6 +15,15 @@ public static class EndUserSessionCookie
             Expires = expiresAt,
         });
 
+    public static void Delete(HttpResponse response) =>
+        response.Cookies.Delete(Name, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Lax,
+            Path = "/api/end-users",
+        });
+
     public static string? Read(HttpRequest request) =>
         request.Cookies.TryGetValue(Name, out var token) && !string.IsNullOrWhiteSpace(token) ? token : null;
 }

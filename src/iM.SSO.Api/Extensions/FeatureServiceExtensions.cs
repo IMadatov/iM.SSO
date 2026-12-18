@@ -4,6 +4,7 @@ using iM.SSO.Api.Features.Admin.Admins;
 using iM.SSO.Api.Features.Admin.Clients;
 using iM.SSO.Api.Features.Admin.Roles;
 using iM.SSO.Api.Features.Auth;
+using iM.SSO.Api.Features.ClientExchange;
 using iM.SSO.Api.Features.EndUsers;
 
 namespace iM.SSO.Api.Extensions;
@@ -25,6 +26,8 @@ public static class FeatureServiceExtensions
         services.AddScoped<RegisterHandler>();
         services.AddScoped<EndUserSignInHandler>();
         services.AddScoped<EndUserGenerateHandler>();
+        services.AddScoped<EndUserSignOutHandler>();
+        services.AddScoped<ExchangeHandler>();
         services.AddScoped<ListRolesHandler>();
         services.AddScoped<PaginateRolesHandler>();
         services.AddScoped<PaginateArchivedRolesHandler>();

@@ -150,6 +150,66 @@
         }
       }
     },
+    "/api/end-users/sign-out": {
+      "post": {
+        "tags": [
+          "EndUsers"
+        ],
+        "summary": "End-user sign-out",
+        "description": "Revokes the SSO session behind the imsso_session cookie and deletes the cookie. Anonymous and idempotent: always 200, even with no cookie or an unknown, expired, or revoked session. After sign-out, /generate returns 401 until the end-user signs in again.",
+        "operationId": "SignOutEndUser",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndUserSignOutResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clients/exchange": {
+      "post": {
+        "tags": [
+          "ClientExchange"
+        ],
+        "summary": "Exchange an authorization code for the end-user profile",
+        "description": "Server-to-server. The client app sends its clientId and clientSecret, the code from its redirect, and the same redirectUri used to get the code. Returns the end-user id, username, email, and display name. Each code works once and expires 5 minutes after it is issued. 400 if the payload is invalid, or the code is unknown, expired, already used, issued to another client or redirect URI, or the end-user is no longer active. 401 if the client is unknown, disabled, or the secret is wrong.",
+        "operationId": "ExchangeClientCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExchangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExchangeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
     "/api/auth/sign-in": {
       "post": {
         "tags": [
@@ -1922,6 +1982,76 @@
           }
         }
       },
+      "EndUserSignOutResponse": {
+        "required": [
+          "success"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ExchangeRequest": {
+        "required": [
+          "clientId",
+          "clientSecret",
+          "code",
+          "redirectUri"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "clientSecret": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "redirectUri": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ExchangeResponse": {
+        "required": [
+          "id",
+          "userName",
+          "email",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        }
+      },
       "ForgotPasswordRequest": {
         "required": [
           "email"
@@ -2487,6 +2617,9 @@
     },
     {
       "name": "EndUsers"
+    },
+    {
+      "name": "ClientExchange"
     },
     {
       "name": "OperatorAuth"

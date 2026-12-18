@@ -10,5 +10,6 @@ public sealed class EndUsersEndpoints : IEndpointGroup
         RegisterEndpoint.Map(group);
         EndUserSignInEndpoint.Map(group);
         EndUserGenerateEndpoint.Map(group);
+        EndUserSignOutEndpoint.Map(group);
     }
 }
