@@ -1,11 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MockAuthService } from '../../core/mock-auth.service';
+
+interface RegisteredState {
+  registered?: boolean;
+  userName?: string;
+}
 
 @Component({
   selector: 'app-sign-in',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './sign-in.component.html',
   styleUrl: '../../shared/auth-card.scss',
 })
@@ -16,6 +21,17 @@ export class SignInComponent {
   username = '';
   password = '';
   readonly error = signal('');
+  readonly notice = signal('');
+
+  constructor() {
+    const state = (this.router.currentNavigation()?.extras.state ?? history.state) as
+      | RegisteredState
+      | null;
+    if (state?.registered) {
+      this.notice.set('Account created. Sign in.');
+      this.username = state.userName ?? '';
+    }
+  }
 
   submit(): void {
     this.error.set('');

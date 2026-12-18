@@ -4,6 +4,10 @@
     <h1>Sign in</h1>
     <p class="lead">End-user SSO (mock). Not wired to the API yet.</p>
 
+    @if (notice()) {
+      <p class="notice" role="status" data-notice>{{ notice() }}</p>
+    }
+
     <form (ngSubmit)="submit()">
       <label>
         Username
@@ -26,5 +30,7 @@
 
       <button type="submit">Sign in</button>
     </form>
+
+    <p class="switch">New here? <a routerLink="/register">Create an account</a></p>
   </section>
 </main>
