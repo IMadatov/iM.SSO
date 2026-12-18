@@ -21,6 +21,8 @@ import {
 } from '@angular/core';
 
 import type {
+  EndUserSignInRequest,
+  EndUserSignInResponse,
   RegisterRequest,
   RegisterResponse
 } from '../models';
@@ -54,6 +56,22 @@ export class EndUsersService {
       this.http,
       );
     }
+  /**
+ * Checks an end-user's username or email and password for a registered client. Anonymous. Returns id, username, email, and display name. Does not issue tokens. 400 if the payload is invalid. 401 with one generic error for every failed attempt.
+ * @summary End-user sign-in with username or email
+ */
+ signInEndUser<TData = EndUserSignInResponse>(
+    endUserSignInRequest: EndUserSignInRequest,
+    ) {
+      return apiHttp<TData>(
+      {url: `/api/end-users/sign-in`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: endUserSignInRequest
+    },
+      this.http,
+      );
+    }
   };
 
 export type RegisterEndUserClientResult = NonNullable<RegisterResponse>
+export type SignInEndUserClientResult = NonNullable<EndUserSignInResponse>

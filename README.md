@@ -95,7 +95,9 @@ Admin UI `AuthService` still expects embedded `user` on token responses — adap
 
 ### End-users
 
-- Tables `end_users` and `end_user_sign_in_logs` exist. No seed. `POST /api/end-users/register` creates an end-user. End-user sign-in is not implemented yet. Operators stay on `/api/auth/*`. Auth UI remains mock.
+- Tables `end_users` and `end_user_sign_in_logs` exist. No seed. `POST /api/end-users/register` creates an end-user.
+- `POST /api/end-users/sign-in` `{ clientId, login, password }` → `{ id, userName, email, displayName }`. `login` is username or email. `clientId` must be a registered, enabled client. Invalid payload returns `400` `{ "error": "Invalid sign-in payload." }`. Every credential or client failure returns `401` `{ "error": "Invalid credentials." }`. Each attempt by an existing end-user writes `end_user_sign_in_logs` (`unknown_client`, `inactive`, `bad_password`, or success). No tokens, rate limiting, or lockout yet.
+- Authorize (`client_id`, `token_id`, `method`), redirect, and code exchange are not implemented yet. Operators stay on `/api/auth/*`. Auth UI remains mock.
 
 ### Queryable usage (VSA)
 

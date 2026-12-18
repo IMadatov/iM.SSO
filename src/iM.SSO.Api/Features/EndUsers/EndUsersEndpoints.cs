@@ -8,5 +8,6 @@ public sealed class EndUsersEndpoints : IEndpointGroup
     {
         var group = app.MapGroup("/api/end-users").WithTags("EndUsers");
         RegisterEndpoint.Map(group);
+        EndUserSignInEndpoint.Map(group);
     }
 }

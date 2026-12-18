@@ -74,6 +74,44 @@
         }
       }
     },
+    "/api/end-users/sign-in": {
+      "post": {
+        "tags": [
+          "EndUsers"
+        ],
+        "summary": "End-user sign-in with username or email",
+        "description": "Checks an end-user\u0027s username or email and password for a registered client. Anonymous. Returns id, username, email, and display name. Does not issue tokens. 400 if the payload is invalid. 401 with one generic error for every failed attempt.",
+        "operationId": "SignInEndUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndUserSignInRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndUserSignInResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
     "/api/auth/sign-in": {
       "post": {
         "tags": [
@@ -1760,6 +1798,58 @@
               "null",
               "boolean"
             ]
+          }
+        }
+      },
+      "EndUserSignInRequest": {
+        "required": [
+          "clientId",
+          "login",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "login": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "EndUserSignInResponse": {
+        "required": [
+          "id",
+          "userName",
+          "email",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
           }
         }
       },
