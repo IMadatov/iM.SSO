@@ -57,7 +57,7 @@ export class EndUsersService {
       );
     }
   /**
- * Checks an end-user's username or email and password for a registered client. Anonymous. Returns id, username, email, and display name. Does not issue tokens. 400 if the payload is invalid. 401 with one generic error for every failed attempt.
+ * Checks an end-user's username or email and password. Anonymous. Without clientId, returns id, username, email, and display name. With clientId and a registered redirectUri, also returns redirectUrl carrying a single-use 5-minute authorization code and the optional state. Does not issue tokens. 400 if the payload is invalid. 401 with one generic error for every failed attempt.
  * @summary End-user sign-in with username or email
  */
  signInEndUser<TData = EndUserSignInResponse>(

@@ -1,3 +1,4 @@
+using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -13,4 +14,7 @@ public static class TokenHasher
 
     public static string GenerateRefreshToken() =>
         Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+
+    public static string GenerateAuthorizationCode() =>
+        Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
 }

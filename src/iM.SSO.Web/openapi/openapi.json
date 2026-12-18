@@ -80,7 +80,7 @@
           "EndUsers"
         ],
         "summary": "End-user sign-in with username or email",
-        "description": "Checks an end-user\u0027s username or email and password for a registered client. Anonymous. Returns id, username, email, and display name. Does not issue tokens. 400 if the payload is invalid. 401 with one generic error for every failed attempt.",
+        "description": "Checks an end-user\u0027s username or email and password. Anonymous. Without clientId, returns id, username, email, and display name. With clientId and a registered redirectUri, also returns redirectUrl carrying a single-use 5-minute authorization code and the optional state. Does not issue tokens. 400 if the payload is invalid. 401 with one generic error for every failed attempt.",
         "operationId": "SignInEndUser",
         "requestBody": {
           "content": {
@@ -1803,18 +1803,11 @@
       },
       "EndUserSignInRequest": {
         "required": [
-          "clientId",
           "login",
           "password"
         ],
         "type": "object",
         "properties": {
-          "clientId": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
           "login": {
             "type": [
               "null",
@@ -1822,6 +1815,24 @@
             ]
           },
           "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "clientId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "redirectUri": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "state": {
             "type": [
               "null",
               "string"
@@ -1850,6 +1861,12 @@
           },
           "displayName": {
             "type": "string"
+          },
+          "redirectUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

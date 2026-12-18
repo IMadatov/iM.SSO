@@ -13,6 +13,7 @@ public sealed class MigratorSmokeTests
         "20261215044004_SeparateRoleIdentity",
         "20261215091914_AddApplicationClients",
         "20261216135950_AddEndUsers",
+        "20261218045957_AddEndUserAuthorizationCodes",
     ];
 
     [Fact]

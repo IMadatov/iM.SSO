@@ -151,7 +151,7 @@ namespace iM.SSO.Infrastructure.Persistence.Migrations
                     b.ToTable("end_users", (string)null);
                 });
 
-            modelBuilder.Entity("iM.SSO.Infrastructure.Persistence.Entities.EndUserSignInLog", b =>
+            modelBuilder.Entity("iM.SSO.Infrastructure.Persistence.Entities.EndUserAuthorizationCode", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -159,6 +159,48 @@ namespace iM.SSO.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("ClientId")
                         .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTimeOffset?>("ConsumedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("EndUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RedirectUri")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CodeHash")
+                        .IsUnique();
+
+                    b.HasIndex("EndUserId");
+
+                    b.ToTable("end_user_authorization_codes", (string)null);
+                });
+
+            modelBuilder.Entity("iM.SSO.Infrastructure.Persistence.Entities.EndUserSignInLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ClientId")
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
@@ -405,6 +447,15 @@ namespace iM.SSO.Infrastructure.Persistence.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("user_roles", (string)null);
+                });
+
+            modelBuilder.Entity("iM.SSO.Infrastructure.Persistence.Entities.EndUserAuthorizationCode", b =>
+                {
+                    b.HasOne("iM.SSO.Infrastructure.Persistence.Entities.EndUser", null)
+                        .WithMany()
+                        .HasForeignKey("EndUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("iM.SSO.Infrastructure.Persistence.Entities.EndUserSignInLog", b =>

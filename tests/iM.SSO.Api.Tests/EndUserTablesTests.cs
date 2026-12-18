@@ -165,4 +165,77 @@ public sealed class EndUserTablesTests : IClassFixture<AuthWebApplicationFactory
         var hasher = scope.ServiceProvider.GetService<Microsoft.AspNetCore.Identity.IPasswordHasher<EndUser>>();
         Assert.NotNull(hasher);
     }
+
+    [Fact]
+    public void Authorization_code_table_has_unique_hash_and_restricted_end_user_fk()
+    {
+        _factory.CreateClient();
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var entity = db.Model.FindEntityType(typeof(EndUserAuthorizationCode));
+        Assert.NotNull(entity);
+        Assert.Equal("end_user_authorization_codes", entity.GetTableName());
+
+        var hash = Assert.Single(entity.GetIndexes(), i =>
+            i.Properties.Select(p => p.Name).SequenceEqual(["CodeHash"]));
+        Assert.True(hash.IsUnique);
+        Assert.Contains(entity.GetIndexes(), i =>
+            i.Properties.Select(p => p.Name).SequenceEqual(["EndUserId"]));
+
+        Assert.Equal(128, entity.FindProperty(nameof(EndUserAuthorizationCode.CodeHash))!.GetMaxLength());
+        Assert.Equal(128, entity.FindProperty(nameof(EndUserAuthorizationCode.ClientId))!.GetMaxLength());
+        Assert.Equal(2048, entity.FindProperty(nameof(EndUserAuthorizationCode.RedirectUri))!.GetMaxLength());
+        Assert.False(entity.FindProperty(nameof(EndUserAuthorizationCode.ClientId))!.IsNullable);
+        Assert.False(entity.FindProperty(nameof(EndUserAuthorizationCode.RedirectUri))!.IsNullable);
+        Assert.True(entity.FindProperty(nameof(EndUserAuthorizationCode.ConsumedAt))!.IsNullable);
+        Assert.Null(entity.FindProperty("IsDeleted"));
+
+        var fk = Assert.Single(entity.GetForeignKeys());
+        Assert.Equal(typeof(EndUser), fk.PrincipalEntityType.ClrType);
+        Assert.Equal(DeleteBehavior.Restrict, fk.DeleteBehavior);
+        Assert.True(fk.IsRequired);
+    }
+
+    [Fact]
+    public async Task Sign_in_log_client_id_is_optional()
+    {
+        _factory.CreateClient();
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var clientId = db.Model.FindEntityType(typeof(EndUserSignInLog))!
+            .FindProperty(nameof(EndUserSignInLog.ClientId))!;
+        Assert.True(clientId.IsNullable);
+        Assert.Equal(128, clientId.GetMaxLength());
+
+        var now = DateTimeOffset.UtcNow;
+        var endUser = new EndUser
+        {
+            Id = Guid.NewGuid(),
+            UserName = "noclient",
+            NormalizedUserName = "NOCLIENT",
+            Email = "noclient@example.com",
+            NormalizedEmail = "NOCLIENT@EXAMPLE.COM",
+            PasswordHash = "hash",
+            DisplayName = "No Client",
+            IsActive = true,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+        db.EndUsers.Add(endUser);
+        var id = Guid.NewGuid();
+        db.EndUserSignInLogs.Add(new EndUserSignInLog
+        {
+            Id = id,
+            OccurredAt = now,
+            EndUserId = endUser.Id,
+            ClientId = null,
+            IpAddress = "203.0.113.30",
+            Succeeded = true,
+        });
+        await db.SaveChangesAsync();
+
+        var log = await db.EndUserSignInLogs.AsNoTracking().SingleAsync(x => x.Id == id);
+        Assert.Null(log.ClientId);
+    }
 }

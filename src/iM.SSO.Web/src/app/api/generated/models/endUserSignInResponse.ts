@@ -17,4 +17,6 @@ export interface EndUserSignInResponse {
   userName: string;
   email: string;
   displayName: string;
+  /** @nullable */
+  redirectUrl?: string | null;
 }

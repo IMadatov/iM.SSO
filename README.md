@@ -96,8 +96,8 @@ Admin UI `AuthService` still expects embedded `user` on token responses — adap
 ### End-users
 
 - Tables `end_users` and `end_user_sign_in_logs` exist. No seed. `POST /api/end-users/register` creates an end-user.
-- `POST /api/end-users/sign-in` `{ clientId, login, password }` → `{ id, userName, email, displayName }`. `login` is username or email. `clientId` must be a registered, enabled client. Invalid payload returns `400` `{ "error": "Invalid sign-in payload." }`. Every credential or client failure returns `401` `{ "error": "Invalid credentials." }`. Each attempt by an existing end-user writes `end_user_sign_in_logs` (`unknown_client`, `inactive`, `bad_password`, or success). No tokens, rate limiting, or lockout yet.
-- Authorize (`client_id`, `token_id`, `method`), redirect, and code exchange are not implemented yet. Operators stay on `/api/auth/*`. Auth UI remains mock.
+- `POST /api/end-users/sign-in` `{ login, password, clientId?, redirectUri?, state? }` → `{ id, userName, email, displayName }`. `login` is username or email. Without `clientId` it is a plain SSO sign-in. With `clientId`, `redirectUri` must exactly match one of the client's registered redirect URIs; success also returns `redirectUrl` = that URI with `code` (single-use, 5 minutes, stored only as a hash in `end_user_authorization_codes`) and `state` if sent. Invalid payload returns `400` `{ "error": "Invalid sign-in payload." }`. Every credential, client, or redirect failure returns `401` `{ "error": "Invalid credentials." }`. Each attempt by an existing end-user writes `end_user_sign_in_logs` (`unknown_client`, `invalid_redirect_uri`, `inactive`, `bad_password`, or success; `ClientId` null without a client). No rate limiting or lockout yet.
+- Code exchange for tokens, `token_id` / `method`, and PKCE are not implemented yet. Operators stay on `/api/auth/*`. Auth UI remains mock.
 
 ### Queryable usage (VSA)
 

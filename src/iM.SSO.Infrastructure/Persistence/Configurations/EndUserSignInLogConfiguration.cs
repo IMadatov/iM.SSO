@@ -13,7 +13,7 @@ public sealed class EndUserSignInLogConfiguration : IEntityTypeConfiguration<End
 
         builder.Property(x => x.OccurredAt).IsRequired();
         builder.Property(x => x.EndUserId).IsRequired();
-        builder.Property(x => x.ClientId).HasMaxLength(128).IsRequired();
+        builder.Property(x => x.ClientId).HasMaxLength(128);
         builder.Property(x => x.IpAddress).HasMaxLength(45).IsRequired();
         builder.Property(x => x.Succeeded).IsRequired();
         builder.Property(x => x.FailureReason).HasMaxLength(64);
