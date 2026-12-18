@@ -5,6 +5,8 @@
 **Supersedes (in part):** `2026-12-18-end-user-sign-in-design.md` — `clientId` is no longer required  
 **Approach:** Extend the existing one-file slice `Features/EndUsers/SignIn.cs`; add one entity and one migration
 
+> **Superseded 2026-12-18** by `2026-12-18-end-user-session-generate-design.md`: sign-in takes only `{ login, password }` and starts an SSO session; `POST /api/end-users/generate` issues the code from that session. The code table, code rules, and exact redirect matching below still apply; the request/response sections are historical.
+
 ## Intent
 
 An end-user can sign in to the SSO itself without any client. When the user arrives from a client application, the same sign-in also checks the client and its redirect URI, issues a short-lived authorization code, and returns the URL to send the browser back to.
