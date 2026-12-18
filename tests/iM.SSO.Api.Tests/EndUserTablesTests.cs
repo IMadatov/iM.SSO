@@ -197,6 +197,32 @@ public sealed class EndUserTablesTests : IClassFixture<AuthWebApplicationFactory
     }
 
     [Fact]
+    public void Session_table_has_unique_hash_and_restricted_end_user_fk()
+    {
+        _factory.CreateClient();
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var entity = db.Model.FindEntityType(typeof(EndUserSession));
+        Assert.NotNull(entity);
+        Assert.Equal("end_user_sessions", entity.GetTableName());
+
+        var hash = Assert.Single(entity.GetIndexes(), i =>
+            i.Properties.Select(p => p.Name).SequenceEqual(["TokenHash"]));
+        Assert.True(hash.IsUnique);
+        Assert.Contains(entity.GetIndexes(), i =>
+            i.Properties.Select(p => p.Name).SequenceEqual(["EndUserId"]));
+
+        Assert.Equal(128, entity.FindProperty(nameof(EndUserSession.TokenHash))!.GetMaxLength());
+        Assert.True(entity.FindProperty(nameof(EndUserSession.RevokedAt))!.IsNullable);
+        Assert.Null(entity.FindProperty("IsDeleted"));
+
+        var fk = Assert.Single(entity.GetForeignKeys());
+        Assert.Equal(typeof(EndUser), fk.PrincipalEntityType.ClrType);
+        Assert.Equal(DeleteBehavior.Restrict, fk.DeleteBehavior);
+        Assert.True(fk.IsRequired);
+    }
+
+    [Fact]
     public async Task Sign_in_log_client_id_is_optional()
     {
         _factory.CreateClient();

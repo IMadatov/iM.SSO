@@ -19,6 +19,8 @@ export * from './clientCreateRequest';
 export * from './clientResponse';
 export * from './clientSecretResponse';
 export * from './clientUpdateRequest';
+export * from './endUserGenerateRequest';
+export * from './endUserGenerateResponse';
 export * from './endUserSignInRequest';
 export * from './endUserSignInResponse';
 export * from './forgotPasswordRequest';

@@ -15,6 +15,6 @@ public static class TokenHasher
     public static string GenerateRefreshToken() =>
         Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 
-    public static string GenerateAuthorizationCode() =>
+    public static string GenerateOpaqueToken() =>
         Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
 }

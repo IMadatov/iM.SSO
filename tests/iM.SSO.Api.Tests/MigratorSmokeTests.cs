@@ -14,6 +14,7 @@ public sealed class MigratorSmokeTests
         "20261215091914_AddApplicationClients",
         "20261216135950_AddEndUsers",
         "20261218045957_AddEndUserAuthorizationCodes",
+        "20261218053448_AddEndUserSessions",
     ];
 
     [Fact]

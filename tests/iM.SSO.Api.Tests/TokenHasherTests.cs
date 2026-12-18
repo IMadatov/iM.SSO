@@ -5,9 +5,9 @@ namespace iM.SSO.Api.Tests;
 public sealed class TokenHasherTests
 {
     [Fact]
-    public void Authorization_code_is_43_char_base64url_and_unique()
+    public void Opaque_token_is_43_char_base64url_and_unique()
     {
-        var codes = Enumerable.Range(0, 50).Select(_ => TokenHasher.GenerateAuthorizationCode()).ToList();
+        var codes = Enumerable.Range(0, 50).Select(_ => TokenHasher.GenerateOpaqueToken()).ToList();
 
         Assert.All(codes, code =>
         {

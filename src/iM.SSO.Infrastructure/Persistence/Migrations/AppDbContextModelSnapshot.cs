@@ -194,6 +194,39 @@ namespace iM.SSO.Infrastructure.Persistence.Migrations
                     b.ToTable("end_user_authorization_codes", (string)null);
                 });
 
+            modelBuilder.Entity("iM.SSO.Infrastructure.Persistence.Entities.EndUserSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("EndUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EndUserId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("end_user_sessions", (string)null);
+                });
+
             modelBuilder.Entity("iM.SSO.Infrastructure.Persistence.Entities.EndUserSignInLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -450,6 +483,15 @@ namespace iM.SSO.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("iM.SSO.Infrastructure.Persistence.Entities.EndUserAuthorizationCode", b =>
+                {
+                    b.HasOne("iM.SSO.Infrastructure.Persistence.Entities.EndUser", null)
+                        .WithMany()
+                        .HasForeignKey("EndUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("iM.SSO.Infrastructure.Persistence.Entities.EndUserSession", b =>
                 {
                     b.HasOne("iM.SSO.Infrastructure.Persistence.Entities.EndUser", null)
                         .WithMany()

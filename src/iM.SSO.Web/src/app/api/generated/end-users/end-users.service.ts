@@ -21,6 +21,8 @@ import {
 } from '@angular/core';
 
 import type {
+  EndUserGenerateRequest,
+  EndUserGenerateResponse,
   EndUserSignInRequest,
   EndUserSignInResponse,
   RegisterRequest,
@@ -57,7 +59,7 @@ export class EndUsersService {
       );
     }
   /**
- * Checks an end-user's username or email and password. Anonymous. Without clientId, returns id, username, email, and display name. With clientId and a registered redirectUri, also returns redirectUrl carrying a single-use 5-minute authorization code and the optional state. Does not issue tokens. 400 if the payload is invalid. 401 with one generic error for every failed attempt.
+ * Signs an end-user in to the SSO with username or email and password. Anonymous. Returns id, username, email, and display name, and sets the HttpOnly imsso_session cookie (8 hours) used by /generate. 400 if the payload is invalid. 401 with one generic error for every failed attempt.
  * @summary End-user sign-in with username or email
  */
  signInEndUser<TData = EndUserSignInResponse>(
@@ -71,7 +73,23 @@ export class EndUsersService {
       this.http,
       );
     }
+  /**
+ * Requires the imsso_session cookie from /sign-in; no password. Checks that the client is registered and enabled and that redirectUri exactly matches a registered redirect URI. Returns redirectUrl carrying a single-use 5-minute authorization code and the optional state. 400 if the payload, client, or redirect URI is invalid. 401 if not signed in.
+ * @summary Generate an authorization code for a client application
+ */
+ generateEndUserCode<TData = EndUserGenerateResponse>(
+    endUserGenerateRequest: EndUserGenerateRequest,
+    ) {
+      return apiHttp<TData>(
+      {url: `/api/end-users/generate`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: endUserGenerateRequest
+    },
+      this.http,
+      );
+    }
   };
 
 export type RegisterEndUserClientResult = NonNullable<RegisterResponse>
 export type SignInEndUserClientResult = NonNullable<EndUserSignInResponse>
+export type GenerateEndUserCodeClientResult = NonNullable<EndUserGenerateResponse>

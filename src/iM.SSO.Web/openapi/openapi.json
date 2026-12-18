@@ -80,7 +80,7 @@
           "EndUsers"
         ],
         "summary": "End-user sign-in with username or email",
-        "description": "Checks an end-user\u0027s username or email and password. Anonymous. Without clientId, returns id, username, email, and display name. With clientId and a registered redirectUri, also returns redirectUrl carrying a single-use 5-minute authorization code and the optional state. Does not issue tokens. 400 if the payload is invalid. 401 with one generic error for every failed attempt.",
+        "description": "Signs an end-user in to the SSO with username or email and password. Anonymous. Returns id, username, email, and display name, and sets the HttpOnly imsso_session cookie (8 hours) used by /generate. 400 if the payload is invalid. 401 with one generic error for every failed attempt.",
         "operationId": "SignInEndUser",
         "requestBody": {
           "content": {
@@ -99,6 +99,44 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EndUserSignInResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/end-users/generate": {
+      "post": {
+        "tags": [
+          "EndUsers"
+        ],
+        "summary": "Generate an authorization code for a client application",
+        "description": "Requires the imsso_session cookie from /sign-in; no password. Checks that the client is registered and enabled and that redirectUri exactly matches a registered redirect URI. Returns redirectUrl carrying a single-use 5-minute authorization code and the optional state. 400 if the payload, client, or redirect URI is invalid. 401 if not signed in.",
+        "operationId": "GenerateEndUserCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndUserGenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndUserGenerateResponse"
                 }
               }
             }
@@ -1801,6 +1839,44 @@
           }
         }
       },
+      "EndUserGenerateRequest": {
+        "required": [
+          "clientId",
+          "redirectUri"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "redirectUri": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "state": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "EndUserGenerateResponse": {
+        "required": [
+          "redirectUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "redirectUrl": {
+            "type": "string"
+          }
+        }
+      },
       "EndUserSignInRequest": {
         "required": [
           "login",
@@ -1815,24 +1891,6 @@
             ]
           },
           "password": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "clientId": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "redirectUri": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "state": {
             "type": [
               "null",
               "string"
@@ -1861,12 +1919,6 @@
           },
           "displayName": {
             "type": "string"
-          },
-          "redirectUrl": {
-            "type": [
-              "null",
-              "string"
-            ]
           }
         }
       },

@@ -17,10 +17,4 @@ export interface EndUserSignInRequest {
   login: string | null;
   /** @nullable */
   password: string | null;
-  /** @nullable */
-  clientId?: string | null;
-  /** @nullable */
-  redirectUri?: string | null;
-  /** @nullable */
-  state?: string | null;
 }

@@ -18,6 +18,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<EndUser> EndUsers => Set<EndUser>();
     public DbSet<EndUserSignInLog> EndUserSignInLogs => Set<EndUserSignInLog>();
     public DbSet<EndUserAuthorizationCode> EndUserAuthorizationCodes => Set<EndUserAuthorizationCode>();
+    public DbSet<EndUserSession> EndUserSessions => Set<EndUserSession>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

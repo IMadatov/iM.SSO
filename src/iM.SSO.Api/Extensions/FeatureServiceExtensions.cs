@@ -24,6 +24,7 @@ public static class FeatureServiceExtensions
         services.AddScoped<ResetPasswordHandler>();
         services.AddScoped<RegisterHandler>();
         services.AddScoped<EndUserSignInHandler>();
+        services.AddScoped<EndUserGenerateHandler>();
         services.AddScoped<ListRolesHandler>();
         services.AddScoped<PaginateRolesHandler>();
         services.AddScoped<PaginateArchivedRolesHandler>();
