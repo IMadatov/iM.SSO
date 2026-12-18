@@ -172,6 +172,31 @@
         }
       }
     },
+    "/api/end-users/me": {
+      "get": {
+        "tags": [
+          "EndUsers"
+        ],
+        "summary": "Current end-user profile",
+        "description": "Returns id, username, email, and display name of the end-user behind the imsso_session cookie. The Auth app uses this instead of keeping user data in browser storage. Not cached (no-store). 401 if there is no cookie or the session is unknown, expired, revoked, or the user is inactive.",
+        "operationId": "GetCurrentEndUser",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndUserMeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
     "/api/clients/exchange": {
       "post": {
         "tags": [
@@ -1933,6 +1958,30 @@
         "type": "object",
         "properties": {
           "redirectUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "EndUserMeResponse": {
+        "required": [
+          "id",
+          "userName",
+          "email",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
             "type": "string"
           }
         }

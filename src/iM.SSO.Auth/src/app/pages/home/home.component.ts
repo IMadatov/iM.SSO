@@ -1,27 +1,19 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { MockAuthService } from '../../core/mock-auth.service';
+import { Router } from '@angular/router';
+import { AuthSessionService } from '../../core/auth-session.service';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
 })
 export class HomeComponent {
-  private readonly auth = inject(MockAuthService);
+  private readonly auth = inject(AuthSessionService);
   private readonly router = inject(Router);
 
-  readonly username = this.auth.username;
-
-  constructor() {
-    if (!this.auth.signedIn()) {
-      void this.router.navigateByUrl('/sign-in');
-    }
-  }
+  readonly user = this.auth.user;
 
   signOut(): void {
-    this.auth.signOut();
-    void this.router.navigateByUrl('/sign-in');
+    this.auth.signOut().subscribe(() => void this.router.navigateByUrl('/sign-in'));
   }
 }

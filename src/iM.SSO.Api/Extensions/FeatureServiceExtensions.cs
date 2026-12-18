@@ -27,6 +27,7 @@ public static class FeatureServiceExtensions
         services.AddScoped<EndUserSignInHandler>();
         services.AddScoped<EndUserGenerateHandler>();
         services.AddScoped<EndUserSignOutHandler>();
+        services.AddScoped<EndUserMeHandler>();
         services.AddScoped<ExchangeHandler>();
         services.AddScoped<ListRolesHandler>();
         services.AddScoped<PaginateRolesHandler>();

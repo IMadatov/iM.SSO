@@ -56,7 +56,7 @@ public sealed class EndUserGenerateHandler(AppDbContext db)
         CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;
-        var user = await FindSignedInUserAsync(sessionToken, now, cancellationToken);
+        var user = await EndUserSessionLookup.FindSignedInUserAsync(db, sessionToken, now, cancellationToken);
         if (user is null)
         {
             return new EndUserGenerateResult(EndUserGenerateOutcome.NotSignedIn);
@@ -87,26 +87,6 @@ public sealed class EndUserGenerateHandler(AppDbContext db)
         return new EndUserGenerateResult(
             EndUserGenerateOutcome.Issued,
             BuildRedirectUrl(redirectUri, code, request.State));
-    }
-
-    private async Task<EndUser?> FindSignedInUserAsync(string? sessionToken, DateTimeOffset now, CancellationToken cancellationToken)
-    {
-        if (sessionToken is null)
-        {
-            return null;
-        }
-
-        var tokenHash = TokenHasher.Hash(sessionToken);
-        var session = await db.EndUserSessions.AsNoTracking()
-            .FirstOrDefaultAsync(s => s.TokenHash == tokenHash, cancellationToken);
-        if (session is null || !session.IsActive(now))
-        {
-            return null;
-        }
-
-        var user = await db.EndUsers.AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Id == session.EndUserId, cancellationToken);
-        return user is { IsActive: true } ? user : null;
     }
 
     private static string BuildRedirectUrl(string redirectUri, string code, string? state)

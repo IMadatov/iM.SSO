@@ -1,7 +1,9 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { MockAuthService } from '../../core/mock-auth.service';
+import { finalize } from 'rxjs';
+import { AuthSessionService } from '../../core/auth-session.service';
 
 interface RegisteredState {
   registered?: boolean;
@@ -15,13 +17,14 @@ interface RegisteredState {
   styleUrl: '../../shared/auth-card.scss',
 })
 export class SignInComponent {
-  private readonly auth = inject(MockAuthService);
+  private readonly auth = inject(AuthSessionService);
   private readonly router = inject(Router);
 
   username = '';
   password = '';
   readonly error = signal('');
   readonly notice = signal('');
+  readonly submitting = signal(false);
 
   constructor() {
     const state = (this.router.currentNavigation()?.extras.state ?? history.state) as
@@ -35,12 +38,28 @@ export class SignInComponent {
   }
 
   submit(): void {
-    this.error.set('');
-    if (!this.auth.signIn(this.username, this.password)) {
-      this.error.set('Enter a username and password (mock accepts any non-empty values).');
+    if (this.submitting()) {
       return;
     }
 
-    void this.router.navigateByUrl('/home');
+    this.error.set('');
+    if (!this.username.trim() || !this.password.trim()) {
+      this.error.set('Enter your username or email and password.');
+      return;
+    }
+
+    this.submitting.set(true);
+    this.auth
+      .signIn(this.username, this.password)
+      .pipe(finalize(() => this.submitting.set(false)))
+      .subscribe({
+        next: () => void this.router.navigateByUrl('/home'),
+        error: (err: HttpErrorResponse) =>
+          this.error.set(
+            err.status === 401
+              ? 'Invalid username, email, or password.'
+              : 'Sign-in failed. Try again.',
+          ),
+      });
   }
 }
