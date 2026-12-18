@@ -128,6 +128,34 @@ describe('RegisterComponent', () => {
     });
   });
 
+  it('sends padded field values as typed when validation passes on trimmed values', () => {
+    fill({
+      userName: '  pat  ',
+      email: 'pat@example.com',
+      displayName: '  Pat  ',
+      password: '  password1  ',
+      confirmPassword: 'password1',
+    });
+    submit();
+
+    const request = http.expectOne(URL);
+    expect(request.request.body).toEqual({
+      userName: '  pat  ',
+      email: 'pat@example.com',
+      password: '  password1  ',
+      displayName: '  Pat  ',
+    });
+
+    request.flush(
+      { id: '1', userName: 'pat', email: 'pat@example.com', displayName: 'Pat' },
+      { status: 201, statusText: 'Created' },
+    );
+
+    expect(navigateByUrl).toHaveBeenCalledWith('/sign-in', {
+      state: { registered: true, userName: 'pat' },
+    });
+  });
+
   it('disables the submit button while the request is pending', () => {
     fill(VALID);
     submit();

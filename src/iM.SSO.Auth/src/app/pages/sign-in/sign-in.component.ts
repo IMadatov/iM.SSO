@@ -30,6 +30,7 @@ export class SignInComponent {
     if (state?.registered) {
       this.notice.set('Account created. Sign in.');
       this.username = state.userName ?? '';
+      history.replaceState({ ...history.state, registered: undefined, userName: undefined }, '');
     }
   }
 

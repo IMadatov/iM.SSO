@@ -35,6 +35,16 @@ describe('SignInComponent', () => {
     );
   });
 
+  it('clears registration keys from history state while preserving other keys', async () => {
+    history.replaceState({ registered: true, userName: 'pat', navigationId: 1 }, '');
+
+    await create();
+
+    expect(history.state.registered).toBeUndefined();
+    expect(history.state.userName).toBeUndefined();
+    expect(history.state.navigationId).toBe(1);
+  });
+
   it('shows no notice without registration state', async () => {
     const fixture = await create();
 
