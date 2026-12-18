@@ -1,0 +1,65 @@
+<main class="page">
+  <section class="card">
+    <p class="eyebrow">iM.SSO</p>
+    <h1>Create an account</h1>
+    <p class="lead">Register once to sign in to department services.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label>
+        Username
+        <input formControlName="userName" autocomplete="username" />
+      </label>
+      @if (showError('userName')) {
+        <p class="field-error" data-error="userName">
+          {{ isTaken('userName') ? 'This username is already taken.' : 'Username must be 3–128 characters.' }}
+        </p>
+      }
+
+      <label>
+        Email
+        <input formControlName="email" type="email" autocomplete="email" />
+      </label>
+      @if (showError('email')) {
+        <p class="field-error" data-error="email">
+          {{ isTaken('email') ? 'This email is already registered.' : 'Enter a valid email.' }}
+        </p>
+      }
+
+      <label>
+        Display name
+        <input formControlName="displayName" autocomplete="name" />
+      </label>
+      @if (showError('displayName')) {
+        <p class="field-error" data-error="displayName">
+          Display name is required (up to 256 characters).
+        </p>
+      }
+
+      <label>
+        Password
+        <input formControlName="password" type="password" autocomplete="new-password" />
+      </label>
+      @if (showError('password')) {
+        <p class="field-error" data-error="password">Password must be at least 8 characters.</p>
+      }
+
+      <label>
+        Confirm password
+        <input formControlName="confirmPassword" type="password" autocomplete="new-password" />
+      </label>
+      @if (showMismatch()) {
+        <p class="field-error" data-error="confirmPassword">Passwords do not match.</p>
+      }
+
+      @if (formError()) {
+        <p class="error" role="alert" data-error="form">{{ formError() }}</p>
+      }
+
+      <button type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Creating account…' : 'Create account' }}
+      </button>
+    </form>
+
+    <p class="switch">Already have an account? <a routerLink="/sign-in">Sign in</a></p>
+  </section>
+</main>

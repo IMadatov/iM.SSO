@@ -81,3 +81,34 @@ button:hover {
   color: #b91c1c;
   font-size: 0.9rem;
 }
+
+button:disabled {
+  background: #93c5fd;
+  cursor: not-allowed;
+}
+
+.field-error {
+  margin: -0.5rem 0 0;
+  color: #b91c1c;
+  font-size: 0.85rem;
+}
+
+.notice {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.55rem;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 0.9rem;
+}
+
+.switch {
+  margin: 1.25rem 0 0;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+.switch a {
+  color: #1d4ed8;
+  font-weight: 600;
+}

@@ -7,7 +7,7 @@ import { MockAuthService } from '../../core/mock-auth.service';
   selector: 'app-sign-in',
   imports: [FormsModule],
   templateUrl: './sign-in.component.html',
-  styleUrl: './sign-in.component.scss',
+  styleUrl: '../../shared/auth-card.scss',
 })
 export class SignInComponent {
   private readonly auth = inject(MockAuthService);
